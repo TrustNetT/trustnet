@@ -11,40 +11,35 @@ fi
 install_caddy_via_ssh() {
     log_info "Installing Caddy reverse proxy via SSH..."
     
-    # Create Caddyfile content - Wildcard certificate for all subdomains
+    # Create Caddyfile content - Explicit TLS binding for each domain
     # - trustnet.local → Web UI (file server)
     # - rpc.trustnet.local → RPC endpoint (reverse proxy to :26657)
     # - p2p.trustnet.local → P2P endpoint (reverse proxy to :26656)
     # - api.trustnet.local → REST API endpoint (reverse proxy to :1317)
-    # Using wildcard certificate (*.trustnet.local) for all subdomains
+    # Each domain has explicit TLS binding to avoid certificate warnings
     cat > /tmp/Caddyfile << CADDY_EOF
-# Global TLS configuration to use wildcard certificate
-(tls_config) {
-    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
-}
-
-# Web UI - serves static content
+# Web UI - base domain with explicit certificate binding
 ${VM_HOSTNAME}:443 {
-    import tls_config
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
     root * /var/www/trustnet
     file_server
 }
 
-# RPC endpoint - reverse proxy to local blockchain RPC
+# RPC endpoint - reverse proxy with explicit certificate binding
 rpc.${VM_HOSTNAME}:443 {
-    import tls_config
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
     reverse_proxy http://127.0.0.1:26657
 }
 
-# P2P endpoint - reverse proxy to local blockchain P2P
+# P2P endpoint - reverse proxy with explicit certificate binding
 p2p.${VM_HOSTNAME}:443 {
-    import tls_config
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
     reverse_proxy http://127.0.0.1:26656
 }
 
-# REST API endpoint - reverse proxy to local blockchain REST API
+# REST API endpoint - reverse proxy with explicit certificate binding
 api.${VM_HOSTNAME}:443 {
-    import tls_config
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
     reverse_proxy http://127.0.0.1:1317
 }
 
@@ -107,16 +102,16 @@ EOF
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o IdentitiesOnly=yes \
         -o ConnectTimeout=60 -o ServerAliveInterval=30 \
-        ${VM_USERNAME}@localhost << 'EOF'
+        ${VM_USERNAME}@localhost << EOF
 # Configure VM's /etc/hosts with subdomains
 echo "Configuring VM hostname resolution..."
-if ! grep -q "trustnet.local" /etc/hosts; then
-    echo "::1 trustnet.local rpc.trustnet.local p2p.trustnet.local api.trustnet.local" | sudo tee -a /etc/hosts > /dev/null
+if ! grep -q "rpc.${VM_HOSTNAME}" /etc/hosts; then
+    echo "::1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
 fi
 
 # Also add IPv4 loopback for compatibility
-if ! grep -q "127.0.0.1.*trustnet.local" /etc/hosts; then
-    echo "127.0.0.1 trustnet.local rpc.trustnet.local p2p.trustnet.local api.trustnet.local" | sudo tee -a /etc/hosts > /dev/null
+if ! grep -q "127.0.0.1.*${VM_HOSTNAME}" /etc/hosts; then
+    echo "127.0.0.1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
 fi
 
 sudo mv /tmp/Caddyfile /etc/caddy/Caddyfile

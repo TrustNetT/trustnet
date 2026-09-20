@@ -93,81 +93,7 @@ VM_DIR="${HOME}/vms/trustnet"
 VM_NAME="trustnet"
 VM_MEMORY="2G"
 VM_CPUS="2"
-
-# Smart port management: Check if default port is in use by TrustNet VM or another process
-find_available_port() {
-    local default_port=2223
-    local max_port=2243
-    local port=$default_port
-    
-    # Check if default port is available
-    if (echo >/dev/tcp/127.0.0.1/$default_port) 2>/dev/null; then
-        # Port is in use - check if it's the TrustNet VM
-        echo "Port $default_port is in use - checking if it's a TrustNet VM..."
-        
-        # Try to detect if TrustNet VM is running on this port
-        if [ -f "${VM_DIR}/stop-trustnet.sh" ] || [ -f "${VM_DIR}/trustnet.pid" ] || pgrep -f "trustnet.qcow2" >/dev/null 2>&1; then
-            echo "Port $default_port appears to be in use by TrustNet VM"
-            echo "Attempting to stop the existing VM..."
-            
-            # Try stop script first
-            if [ -f "${VM_DIR}/stop-trustnet.sh" ]; then
-                bash "${VM_DIR}/stop-trustnet.sh" 2>/dev/null | grep -q "Stopping\|stopped"
-                if [ $? -eq 0 ]; then
-                    sleep 2
-                    echo "Successfully stopped existing TrustNet VM - using port $default_port"
-                    echo $default_port
-                    return 0
-                fi
-            fi
-            
-            # Try killing by PID
-            if [ -f "${VM_DIR}/trustnet.pid" ]; then
-                local pid=$(cat "${VM_DIR}/trustnet.pid" 2>/dev/null)
-                if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-                    kill "$pid" 2>/dev/null || true
-                    rm -f "${VM_DIR}/trustnet.pid"
-                    sleep 2
-                    echo "Stopped TrustNet VM by PID - using port $default_port"
-                    echo $default_port
-                    return 0
-                fi
-            fi
-            
-            # Try killing QEMU process
-            if pgrep -f "trustnet.qcow2" >/dev/null 2>&1; then
-                pkill -f "trustnet.qcow2" 2>/dev/null || true
-                sleep 2
-                if ! (echo >/dev/tcp/127.0.0.1/$default_port) 2>/dev/null; then
-                    echo "Stopped QEMU process - using port $default_port"
-                    echo $default_port
-                    return 0
-                fi
-            fi
-        fi
-        
-        # If we got here, port is in use but NOT by TrustNet - find different port
-        echo "Port $default_port is in use by a different process - finding alternative..."
-        port=$((default_port + 1))
-        while [ $port -lt $max_port ]; do
-            if ! (echo >/dev/tcp/127.0.0.1/$port) 2>/dev/null; then
-                echo "Using alternative port $port"
-                echo $port
-                return 0
-            fi
-            ((port++))
-        done
-        
-        echo "ERROR: No available ports between 2223-2242 and could not stop existing VM" >&2
-        exit 1
-    fi
-    
-    # Default port is free
-    echo $default_port
-    return 0
-}
-
-VM_SSH_PORT=$(find_available_port | tail -1)
+VM_SSH_PORT="${VM_SSH_PORT:-2223}"
 
 # TrustNet Node Configuration
 VM_HOSTNAME="trustnet.local"
@@ -186,6 +112,16 @@ DATA_DISK="${VM_DIR}/${VM_NAME}-data.qcow2"
 ALPINE_VERSION=""  # Auto-detect latest
 # ALPINE_ARCH set from command-line args (defaults to x86_64)
 
+# Export variables for modules
+export SCRIPT_DIR PROJECT_ROOT VM_DIR VM_NAME VM_MEMORY VM_CPUS VM_SSH_PORT
+export VM_HOSTNAME VM_USERNAME SSH_KEY_NAME
+export SYSTEM_DISK_SIZE CACHE_DISK_SIZE DATA_DISK_SIZE SYSTEM_DISK CACHE_DISK DATA_DISK
+export ALPINE_VERSION ALPINE_ARCH CACHE_DIR
+
+################################################################################
+# Source Modules
+################################################################################
+
 # Determine lib directory location
 if [ "$(basename "$SCRIPT_DIR")" = "trustnet" ]; then
     # One-liner install: ~/trustnet/lib/
@@ -194,17 +130,6 @@ else
     # Development/repo: ~/GitProjects/TrustNet/trustnet-wip/tools/lib/
     LIB_DIR="${SCRIPT_DIR}/lib"
 fi
-
-# Export variables for modules (including LIB_DIR needed by sourced scripts)
-export SCRIPT_DIR PROJECT_ROOT VM_DIR VM_NAME VM_MEMORY VM_CPUS VM_SSH_PORT
-export VM_HOSTNAME VM_USERNAME SSH_KEY_NAME
-export SYSTEM_DISK_SIZE CACHE_DISK_SIZE DATA_DISK_SIZE SYSTEM_DISK CACHE_DISK DATA_DISK
-export ALPINE_VERSION ALPINE_ARCH CACHE_DIR
-export LIB_DIR
-
-################################################################################
-# Source Modules
-################################################################################
 
 # Verify lib directory exists
 if [ ! -d "$LIB_DIR" ]; then
@@ -228,6 +153,9 @@ source "${LIB_DIR}/vm-bootstrap.sh"
 source "${LIB_DIR}/install-caddy.sh"
 source "${LIB_DIR}/install-cosmos-sdk.sh"
 source "${LIB_DIR}/install-certificates.sh"
+
+# v1.1.0 iOS setup components
+source "${LIB_DIR}/install-v1.1.0-components.sh"
 
 # UI/Documentation
 source "${LIB_DIR}/setup-motd.sh"
@@ -291,10 +219,9 @@ if [ -f "\$PID_FILE" ] && sudo kill -0 \$(cat "\$PID_FILE") 2>/dev/null; then
     exit 0
 fi
 
-# Add /etc/hosts entries for trustnet.local and subdomains (dual-stack for port forwarding)
+# Add /etc/hosts entry for trustnet.local
 if ! grep -q "trustnet.local" /etc/hosts 2>/dev/null; then
-    echo "127.0.0.1 trustnet.local rpc.trustnet.local api.trustnet.local" | sudo tee -a /etc/hosts > /dev/null
-    echo "::1 trustnet.local rpc.trustnet.local api.trustnet.local" | sudo tee -a /etc/hosts > /dev/null
+    echo "127.0.0.1 trustnet.local" | sudo tee -a /etc/hosts > /dev/null
 fi
 
 echo -e "\${GREEN}Starting TrustNet Node...\${NC}"
@@ -383,66 +310,108 @@ EOF
     # Create status script
     cat > "${VM_DIR}/status-trustnet.sh" << 'EOF'
 #!/bin/bash
-VM_DIR="${HOME}/vms/trustnet"
-PID_FILE="${VM_DIR}/trustnet.pid"
-SSH_PORT=$(grep -oP 'SSH_PORT=\K[0-9]+' "${VM_DIR}/start-trustnet.sh" || echo "2223")
+#
+# TrustNet Status Check Script
+# Safely checks if TrustNet VM is running and accessible
+#
 
-GREEN='\033[0;32m'
+VMDIR="${HOME}/vms/trustnet"
+VM_PORT=2223
+VM_HOSTNAME="trustnet.local"
+VM_USER="warden"
+
+# Colors for output
 RED='\033[0;31m'
+GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
 
-echo "╔════════════════════════════════════════════════════════════════╗"
-echo "║              TrustNet Node Status                              ║"
-echo "╚════════════════════════════════════════════════════════════════╝"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  TrustNet VM Status Check${NC}"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 echo ""
 
-# Check VM status
-if [ -f "$PID_FILE" ] && sudo kill -0 $(cat "$PID_FILE") 2>/dev/null; then
-    VM_PID=$(cat "$PID_FILE")
-    echo -e "${GREEN}✓ VM Status: RUNNING (PID: $VM_PID)${NC}"
+# Check 1: SSH Port availability
+echo -n "Checking port $VM_PORT... "
+if nc -z localhost $VM_PORT 2>/dev/null; then
+    echo -e "${GREEN}✓ Port is OPEN${NC}"
+    PORT_OPEN=1
 else
-    echo -e "${RED}✗ VM Status: STOPPED${NC}"
+    echo -e "${RED}✗ Port is CLOSED${NC}"
+    PORT_OPEN=0
 fi
 
-echo ""
-
-# Try to connect via SSH if VM is running
-if command -v ssh &> /dev/null; then
-    echo "Checking SSH connectivity..."
-    if timeout 2 ssh -o ConnectTimeout=2 -o StrictHostKeyChecking=no trustnet "echo 'SSH: OK'" 2>/dev/null; then
-        echo -e "  ${GREEN}✓ SSH: Available${NC}"
-        
-        # Check service status on VM
-        if ssh trustnet "sudo rc-service trustnet status" 2>/dev/null | grep -q "running"; then
-            echo -e "  ${GREEN}✓ Blockchain Service: RUNNING${NC}"
-        else
-            echo -e "  ${YELLOW}⚠ Blockchain Service: NOT RUNNING${NC}"
-        fi
-        
-        # Check Caddy
-        if ssh trustnet "sudo rc-service caddy status" 2>/dev/null | grep -q "started"; then
-            echo -e "  ${GREEN}✓ Caddy HTTPS: RUNNING${NC}"
-        else
-            echo -e "  ${YELLOW}⚠ Caddy HTTPS: NOT RUNNING${NC}"
-        fi
+# Check 2: SSH Connectivity
+if [ $PORT_OPEN -eq 1 ]; then
+    echo -n "Testing SSH connectivity... "
+    if timeout 3 ssh -o ConnectTimeout=3 -o StrictHostKeyChecking=no \
+        -o UserKnownHostsFile=/dev/null \
+        -p $VM_PORT "$VM_USER@$VM_HOSTNAME" "echo OK" 2>/dev/null > /dev/null; then
+        echo -e "${GREEN}✓ SSH RESPONDING${NC}"
+        SSH_OK=1
     else
-        echo -e "  ${RED}✗ SSH: Not responding${NC}"
+        echo -e "${YELLOW}⚠ SSH NOT RESPONDING${NC}"
+        SSH_OK=0
     fi
+else
+    echo -e "${YELLOW}⚠ Skipping SSH test (port closed)${NC}"
+    SSH_OK=0
 fi
 
+# Check 3: QEMU Process
+echo -n "Checking QEMU process... "
+PID_FILE="${VMDIR}/trustnet.pid"
+if [ -f "$PID_FILE" ] && sudo kill -0 $(cat "$PID_FILE") 2>/dev/null; then
+    echo -e "${GREEN}✓ QEMU RUNNING${NC}"
+    QEMU_RUNNING=1
+else
+    echo -e "${RED}✗ QEMU NOT RUNNING${NC}"
+    QEMU_RUNNING=0
+fi
+
+# Check 4: VM Disk Files
+echo -n "Checking VM disk files... "
+DISKS_OK=1
+if [ ! -f "$VMDIR/trustnet.qcow2" ]; then
+    echo -e "${RED}✗ System disk missing${NC}"
+    DISKS_OK=0
+elif [ ! -f "$VMDIR/trustnet-cache.qcow2" ]; then
+    echo -e "${YELLOW}⚠ Cache disk missing (optional)${NC}"
+elif [ ! -f "$VMDIR/trustnet-data.qcow2" ]; then
+    echo -e "${YELLOW}⚠ Data disk missing (optional)${NC}"
+else
+    echo -e "${GREEN}✓ All disk files present${NC}"
+fi
+
+# Summary
 echo ""
-echo "Access your node:"
-echo "  SSH:     ssh trustnet"
-echo "  Web UI:  https://trustnet.local"
-echo "  RPC:     https://rpc.trustnet.local"
-echo "  REST API: https://api.trustnet.local"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
+echo "Status Summary:"
+echo -e "${BLUE}─────────────────────────────────────────────────────────${NC}"
+
+if [ $QEMU_RUNNING -eq 1 ] && [ $SSH_OK -eq 1 ]; then
+    echo -e "${GREEN}✓ TrustNet VM is RUNNING and ACCESSIBLE${NC}"
+    echo "  Command: ssh -p $VM_PORT $VM_USER@$VM_HOSTNAME"
+    EXIT_CODE=0
+elif [ $QEMU_RUNNING -eq 1 ] && [ $PORT_OPEN -eq 1 ]; then
+    echo -e "${YELLOW}⚠ TrustNet VM is RUNNING but SSH is NOT RESPONDING${NC}"
+    echo "  (VM may still be booting, try again in 30 seconds)"
+    EXIT_CODE=1
+elif [ $QEMU_RUNNING -eq 1 ]; then
+    echo -e "${YELLOW}⚠ TrustNet VM is RUNNING but PORT is CLOSED${NC}"
+    echo "  (Check QEMU configuration)"
+    EXIT_CODE=2
+else
+    echo -e "${RED}✗ TrustNet VM is NOT RUNNING${NC}"
+    echo "  To start: bash $VMDIR/start-trustnet.sh"
+    EXIT_CODE=3
+fi
+
+echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 echo ""
-echo "Management:"
-echo "  Start:   ${VM_DIR}/start-trustnet.sh"
-echo "  Stop:    ${VM_DIR}/stop-trustnet.sh"
-echo "  Status:  ${VM_DIR}/status-trustnet.sh"
-echo ""
+
+exit $EXIT_CODE
 EOF
 
     chmod +x "${VM_DIR}/status-trustnet.sh"
@@ -505,15 +474,14 @@ SSH Access:
   User: ${VM_USERNAME}
   Port: ${VM_SSH_PORT}
   
-Web UI & Services:
-  Web UI: https://trustnet.local (identity management & control panel)
-  RPC Endpoint: https://rpc.trustnet.local (blockchain RPC via Caddy reverse proxy)
-  REST API: https://api.trustnet.local (blockchain REST API via Caddy reverse proxy)
+Web UI:
+  URL: https://trustnet.local
+  Purpose: Identity management, reputation dashboard, transactions
   
-Blockchain Services (via Caddy reverse proxy):
-  RPC: https://rpc.trustnet.local
-  REST API: https://api.trustnet.local
-  P2P: tcp://trustnet.local:26656 (direct)
+Blockchain Network:
+  Network: TrustNet Hub
+  RPC: https://rpc.trustnet.network:26657
+  API: https://api.trustnet.network:1317
   
 Node Configuration:
   Config: /home/${VM_USERNAME}/trustnet/config/config.toml
@@ -523,7 +491,6 @@ Node Configuration:
 VM Management:
   Start: ${VM_DIR}/start-trustnet.sh
   Stop: ${VM_DIR}/stop-trustnet.sh
-  Status: ${VM_DIR}/status-trustnet.sh
   Directory: ${VM_DIR}
 
 Next Steps:
@@ -558,147 +525,37 @@ print_completion_message() {
     log "✅ Cosmos SDK and Ignite CLI installed"
     log "✅ TrustNet blockchain client configured"
     log "✅ Caddy web server with HTTPS"
-    log "✅ SSL certificates installed"
-    log "✅ Node is now RUNNING"
+    log "✅ SSL certificates installed (wildcard for *.trustnet.local)"
     log ""
-    log "📍 Access your node:"
-    log "  SSH:      ssh trustnet"
-    log "  Web UI:   https://trustnet.local"
-    log "  RPC API:  https://rpc.trustnet.local"
-    log "  P2P:      https://p2p.trustnet.local"
+    log "Access your node:"
+    log "  SSH: ssh trustnet"
+    log "  Web UI: https://trustnet.local"
+    log "  RPC API: https://rpc.trustnet.local"
+    log "  P2P: https://p2p.trustnet.local"
     log "  REST API: https://api.trustnet.local"
     log ""
-    log "🛠️  Node management scripts:"
-    log "  Start:    ${VM_DIR}/start-trustnet.sh"
-    log "  Stop:     ${VM_DIR}/stop-trustnet.sh"
-    log "  Status:   ${VM_DIR}/status-trustnet.sh"
+    log "⚠️  IMPORTANT - Add to your LOCAL machine's /etc/hosts:"
+    log "  127.0.0.1  trustnet.local rpc.trustnet.local p2p.trustnet.local api.trustnet.local"
     log ""
-    log "📝 Credentials saved to:"
+    log "  macOS/Linux: /etc/hosts"
+    log "  Windows: C:\\Windows\\System32\\drivers\\etc\\hosts"
+    log ""
+    log "Then flush DNS cache:"
+    log "  macOS: sudo dscacheutil -flushcache"
+    log "  Linux: sudo systemctl restart nscd"
+    log ""
+    log "Credentials saved to:"
     log "  ${VM_DIR}/credentials.txt"
     log ""
-    log "🚀 Next steps:"
-    log "  1. Open https://trustnet.local in your browser"
-    log "  2. Register your identity (creates cryptographic keypair)"
-    log "  3. Check service status: ${VM_DIR}/status-trustnet.sh"
+    log "Start your node:"
+    log "  ${VM_DIR}/start-trustnet.sh"
+    log ""
+    log "Next steps:"
+    log "  1. Add domains to your /etc/hosts (see above ⚠️)"
+    log "  2. Visit https://trustnet.local"
+    log "  3. Register your identity"
     log "  4. Start building reputation!"
     log ""
-}
-
-stop_existing_vm() {
-    log_info "Checking for existing TrustNet VM..."
-    
-    # Check if stop script already exists (from previous install)
-    if [ -f "${VM_DIR}/stop-trustnet.sh" ]; then
-        # Try using the stop script
-        if bash "${VM_DIR}/stop-trustnet.sh" 2>/dev/null | grep -q "Stopping\|stopped"; then
-            sleep 2
-            log_success "Existing VM stopped gracefully"
-            return 0
-        fi
-    fi
-    
-    # Check if PID file exists from previous run
-    local pid_file="${VM_DIR}/trustnet.pid"
-    if [ -f "$pid_file" ]; then
-        local pid=$(cat "$pid_file" 2>/dev/null)
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-            log_warning "Found running TrustNet VM (PID: $pid)"
-            log_info "Stopping existing VM..."
-            kill "$pid" 2>/dev/null || true
-            rm -f "$pid_file"
-            sleep 2
-            log_success "Existing VM stopped"
-            return 0
-        fi
-    fi
-    
-    # Check if any QEMU process is using our disk
-    if pgrep -f "trustnet.qcow2" >/dev/null 2>&1; then
-        log_warning "Found QEMU process using TrustNet disks"
-        log_info "Stopping QEMU..."
-        pkill -f "trustnet.qcow2" 2>/dev/null || true
-        sleep 2
-        log_success "QEMU stopped"
-        return 0
-    fi
-    
-    log_info "No existing VM running"
-}
-
-################################################################################
-# VM-Side Installation Orchestration
-################################################################################
-
-distribute_scripts_via_scp() {
-    log "Distributing installation scripts to VM..."
-    
-    # Wait for SSH to be available
-    local max_attempts=60
-    local attempt=0
-    while [ $attempt -lt $max_attempts ]; do
-        if ssh -o ConnectTimeout=5 -p "$VM_SSH_PORT" "${VM_USERNAME}@localhost" "echo 'SSH OK'" >/dev/null 2>&1; then
-            log_success "SSH is ready"
-            break
-        fi
-        attempt=$((attempt + 1))
-        if [ $((attempt % 10)) -eq 0 ]; then
-            log_info "Waiting for SSH... ($attempt/$max_attempts)"
-        fi
-        sleep 2
-    done
-    
-    if [ $attempt -ge $max_attempts ]; then
-        log_error "VM did not become SSH-accessible after $max_attempts attempts"
-        return 1
-    fi
-    
-    # Create lib directory on VM
-    ssh -p "$VM_SSH_PORT" "${VM_USERNAME}@localhost" "mkdir -p /tmp/lib" || return 1
-    
-    # Copy library scripts from host to VM
-    # Handle both repo (tools/lib) and one-liner (lib) directory structures
-    local lib_dir="$PROJECT_ROOT/tools/lib"
-    if [ ! -d "$lib_dir" ]; then
-        # Try one-liner structure (no tools/ subdirectory)
-        lib_dir="$PROJECT_ROOT/lib"
-    fi
-    
-    if [ ! -d "$lib_dir" ]; then
-        log_error "Library directory not found (tried $PROJECT_ROOT/tools/lib and $PROJECT_ROOT/lib)"
-        return 1
-    fi
-    
-    # Use scp to copy all .sh files
-    scp -r -P "$VM_SSH_PORT" "${lib_dir}/"*.sh "${VM_USERNAME}@localhost:/tmp/lib/" || return 1
-    
-    log_success "Scripts distributed to VM"
-}
-
-execute_blockchain_installation() {
-    log "Executing blockchain installation on VM..."
-    
-    # Distribute scripts AFTER warden user is created
-    distribute_scripts_via_scp
-    
-    # Source scripts to execute functions with correct environment
-    # Scripts guard against direct execution and must be sourced
-    # Ensure VM_SSH_PORT is available to scripts (determined at install time)
-    export VM_SSH_PORT
-    
-    # Phase 1: Install Cosmos SDK, build blockchain, and web UI
-    log_info "Installing Cosmos SDK and building blockchain..."
-    source "${LIB_DIR}/install-cosmos-sdk.sh"
-    
-    # Call blockchain installation from lib (renamed to avoid conflict)
-    run_blockchain_installation
-    
-    log_success "Blockchain installation completed"
-}
-
-install_blockchain_stack() {
-    log "Installing blockchain stack..."
-    execute_blockchain_installation
-    log_success "Blockchain stack installed"
 }
 
 ################################################################################
@@ -735,9 +592,6 @@ main() {
     ensure_qemu
     setup_ssh_keys
     
-    # Stop any existing VM before creating a fresh installation
-    stop_existing_vm
-    
     # Phase 1: Download and cache Alpine
     download_alpine
     
@@ -754,17 +608,20 @@ main() {
     # (configure_installed_vm handles user creation, disks, and SSH)
     configure_installed_vm
     
-    # Phase 5-6: Install software and blockchain (Caddy + Cosmos SDK + blockchain build)
+    # Phase 5: Install software
     install_caddy_via_ssh
     install_blockchain_stack
     
-    # Phase 7: Configure SSL certificates
+    # Phase 5b: Install v1.1.0 iOS setup components
+    install_v1.1.0_components_via_ssh
+    
+    # Phase 6: Configure SSL certificates
     install_certificates_on_host
     
-    # Phase 8: Configure MOTD and final touches
+    # Phase 7: Configure MOTD and final touches
     setup_motd_via_ssh
     
-    # Phase 9: Configure host SSH and save credentials
+    # Phase 8: Configure host SSH and save credentials
     configure_ssh_on_host
     save_credentials
     
