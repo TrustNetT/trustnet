@@ -110,7 +110,7 @@ configure_installed_vm() {
         log_info "This can take 3-5 minutes on TCG emulation, please be patient..."
     fi
     local ssh_test_attempts=0
-    local max_attempts=60  # 60 attempts × 5 seconds = 300 seconds (5 minutes)
+    local max_attempts=120  # 120 attempts × 5 seconds = 600 seconds (10 minutes)
     while [ $ssh_test_attempts -lt $max_attempts ]; do
         if ssh -i "$VM_SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 \
@@ -126,8 +126,13 @@ configure_installed_vm() {
     done
     
     if [ $ssh_test_attempts -ge $max_attempts ]; then
-        log_error "SSH did not become ready after 300 seconds"
-        log_error "This might indicate a problem with the Alpine installation"
+        log_error "SSH did not become ready after 600 seconds"
+        log_error "QEMU process: $(pgrep -f \"qemu-system.*${VM_DIR}\" >/dev/null 2>&1 && echo running || echo stopped)"
+        log_error "TCP port ${VM_SSH_PORT}: $(nc -z localhost \"${VM_SSH_PORT}\" >/dev/null 2>&1 && echo open || echo closed)"
+        if [ -f "${VM_DIR}/console.log" ]; then
+            log_error "Last 20 guest console lines:"
+            tail -n 20 "${VM_DIR}/console.log" >&2
+        fi
         exit 1
     fi
     

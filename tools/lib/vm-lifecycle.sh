@@ -161,16 +161,10 @@ create_disks() {
     
     # Check if system disk exists and has data
     if [ -f "$SYSTEM_DISK" ]; then
-        local disk_actual=$(qemu-img info "$SYSTEM_DISK" 2>/dev/null | grep "disk size" | awk '{print $3}' | sed 's/[GMK].*//')
-
-        if [ -n "$disk_actual" ] && [ "$disk_actual" != "0" ] && [ "${disk_actual%%.*}" -gt "100" ]; then
-            log_info "Replacing only the OS system disk; preserving cache and data disks..."
-            rm -f "$SYSTEM_DISK"
-        else
-            # Small or corrupted disk, just delete it
-            log_info "Removing incomplete system disk..."
-            rm -f "$SYSTEM_DISK"
-        fi
+        # The OS/system disk is deliberately recreated on every installer run.
+        # Cache and data disks are preserved separately.
+        log_info "Replacing only the OS system disk; preserving cache and data disks..."
+        rm -f "$SYSTEM_DISK"
     fi
     
     qemu-img create -f qcow2 "$SYSTEM_DISK" "$SYSTEM_DISK_SIZE"

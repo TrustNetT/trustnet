@@ -273,6 +273,7 @@ sudo \${QEMU_SYSTEM} \\
     -drive file="\${DATA_DISK}",if=virtio,format=qcow2 \\
     -device virtio-net-pci,netdev=net0 \\
     -netdev user,id=net0,hostfwd=tcp::\${SSH_PORT}-:22,hostfwd=tcp::443-:443 \\
+    -serial file:\${VM_DIR}/console.log -monitor none \\
     -display none \\
     -daemonize \\
     -pidfile "\${PID_FILE}"
@@ -656,6 +657,7 @@ sudo qemu-system-x86_64 \
     -drive file="${VM_DIR}/reg-data.qcow2",if=virtio,format=qcow2 \
     -device virtio-net-pci,netdev=net0 \
     -netdev user,id=net0,hostfwd=tcp::3223-:22,hostfwd=tcp::8053-:443 \
+    -serial file:"${VM_DIR}/console.log" -monitor none \
     -display none -daemonize -pidfile "$PID_FILE"
 
 echo "✓ TrustNet Registry started"
