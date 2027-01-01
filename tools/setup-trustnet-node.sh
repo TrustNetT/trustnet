@@ -589,17 +589,31 @@ clone_clean_core_and_create_registry() {
     local source_cache="${CACHE_DISK}"
     local source_data="${DATA_DISK}"
 
-    cp --reflink=auto -f "$source_system" "$core_dir/core.qcow2"
-    cp --reflink=auto -f "$source_cache" "$core_dir/core-cache.qcow2"
-    cp --reflink=auto -f "$source_data" "$core_dir/core-data.qcow2"
+    if [ "$source_system" != "$core_dir/core.qcow2" ]; then
+        cp --reflink=auto -f "$source_system" "$core_dir/core.qcow2"
+    fi
+    if [ "$source_cache" != "$core_dir/core-cache.qcow2" ] && [ ! -f "$core_dir/core-cache.qcow2" ]; then
+        cp --reflink=auto -f "$source_cache" "$core_dir/core-cache.qcow2"
+    fi
+    if [ "$source_data" != "$core_dir/core-data.qcow2" ] && [ ! -f "$core_dir/core-data.qcow2" ]; then
+        cp --reflink=auto -f "$source_data" "$core_dir/core-data.qcow2"
+    fi
 
     cp --reflink=auto -f "$core_dir/core.qcow2" "$node_dir/node.qcow2"
-    cp --reflink=auto -f "$core_dir/core-cache.qcow2" "$node_dir/node-cache.qcow2"
-    cp --reflink=auto -f "$core_dir/core-data.qcow2" "$node_dir/node-data.qcow2"
+    if [ ! -f "$node_dir/node-cache.qcow2" ]; then
+        cp --reflink=auto -f "$core_dir/core-cache.qcow2" "$node_dir/node-cache.qcow2"
+    fi
+    if [ ! -f "$node_dir/node-data.qcow2" ]; then
+        cp --reflink=auto -f "$core_dir/core-data.qcow2" "$node_dir/node-data.qcow2"
+    fi
 
-    cp --reflink=auto -f "$source_system" "$registry_dir/reg.qcow2"
-    cp --reflink=auto -f "$source_cache" "$registry_dir/reg-cache.qcow2"
-    cp --reflink=auto -f "$source_data" "$registry_dir/reg-data.qcow2"
+    cp --reflink=auto -f "$core_dir/core.qcow2" "$registry_dir/reg.qcow2"
+    if [ ! -f "$registry_dir/reg-cache.qcow2" ]; then
+        cp --reflink=auto -f "$core_dir/core-cache.qcow2" "$registry_dir/reg-cache.qcow2"
+    fi
+    if [ ! -f "$registry_dir/reg-data.qcow2" ]; then
+        cp --reflink=auto -f "$core_dir/core-data.qcow2" "$registry_dir/reg-data.qcow2"
+    fi
 
     SYSTEM_DISK="$node_dir/node.qcow2"
     CACHE_DISK="$node_dir/node-cache.qcow2"
