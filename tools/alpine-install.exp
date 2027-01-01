@@ -123,37 +123,12 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "rm -f /tmp/disk-ready /tmp/setup-disk.log\r"
-expect "#"
-send "apk fix >/dev/null 2>&1 || true\r"
-expect "#"
-send "apk cache clean >/dev/null 2>&1 || true\r"
-expect "#"
-send "apk update >/dev/null 2>&1\r"
-expect "#"
 send "printf 'y\\n' | setup-disk -m sys /dev/vda >/tmp/setup-disk.log 2>&1 || true\r"
 expect "#"
-send "if ls /dev/vda3 >/dev/null 2>&1 && mount /dev/vda3 /mnt >/dev/null 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then umount /mnt >/dev/null 2>&1 || true; touch /tmp/disk-ready; echo DISK_SETUP_STATUS:0; else cat /tmp/setup-disk.log; echo DISK_SETUP_STATUS:1; fi\r"
-expect {
-    "DISK_SETUP_STATUS:0" { puts "\nDisk setup completed successfully" }
-    -re {DISK_SETUP_STATUS:([1-9][0-9]*)} {
-        puts "\nERROR: setup-disk failed; disk packages may be incomplete"
-        exit 1
-    }
-    "#" { exp_continue }
-    eof {
-        puts "ERROR: VM exited during disk setup"
-        exit 1
-    }
-    timeout {
-        puts "ERROR: Timeout during disk setup"
-        exit 1
-    }
-}
 sleep 3
 
 puts "\n=== Mounting installed system to enable services ===\n"
-send "if mountpoint -q /mnt; then echo SYSTEM_MOUNT_READY; elif mount /dev/vda3 /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then echo SYSTEM_MOUNT_READY; else echo SYSTEM_MOUNT_FAILED; fi\r"
+send "if mountpoint -q /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then echo SYSTEM_MOUNT_READY; elif mount /dev/vda3 /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then echo SYSTEM_MOUNT_READY; else cat /tmp/setup-disk.log 2>/dev/null || true; echo SYSTEM_MOUNT_FAILED; fi\r"
 expect {
     "SYSTEM_MOUNT_READY" { puts "\nInstalled system mounted" }
     "SYSTEM_MOUNT_FAILED" {
