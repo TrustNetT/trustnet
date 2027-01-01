@@ -198,18 +198,18 @@ generate_start_script() {
     
     local uefi_fw=$(find_uefi_firmware)
     
-    cat > "${VM_DIR}/start-core.sh" << EOF
+    cat > "${VM_DIR}/start-node.sh" << EOF
 #!/bin/bash
 # Always use the actual VM directory, not symlink location
-VM_DIR="\${HOME}/vms/trustnet/core"
-SYSTEM_DISK="\${VM_DIR}/core.qcow2"
-CACHE_DISK="\${VM_DIR}/core-cache.qcow2"
-DATA_DISK="\${VM_DIR}/core-data.qcow2"
+VM_DIR="\${HOME}/vms/trustnet/node"
+SYSTEM_DISK="\${VM_DIR}/node.qcow2"
+CACHE_DISK="\${VM_DIR}/node-cache.qcow2"
+DATA_DISK="\${VM_DIR}/node-data.qcow2"
 UEFI_FW="${uefi_fw}"
 VM_MEMORY="${VM_MEMORY}"
 VM_CPUS="${VM_CPUS}"
 SSH_PORT="${VM_SSH_PORT}"
-PID_FILE="\${VM_DIR}/core.pid"
+PID_FILE="\${VM_DIR}/node.pid"
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -282,13 +282,13 @@ echo "  SSH: ssh trustnet"
 echo "  Web UI: https://trustnet.local"
 EOF
 
-    chmod +x "${VM_DIR}/start-core.sh"
+    chmod +x "${VM_DIR}/start-node.sh"
     
     # Create stop script
-    cat > "${VM_DIR}/stop-core.sh" << 'EOF'
+    cat > "${VM_DIR}/stop-node.sh" << 'EOF'
 #!/bin/bash
-VM_DIR="${HOME}/vms/trustnet/core"
-PID_FILE="${VM_DIR}/core.pid"
+VM_DIR="${HOME}/vms/trustnet/node"
+PID_FILE="${VM_DIR}/node.pid"
 
 if [ ! -f "$PID_FILE" ]; then
     echo "TrustNet Node is not running"
@@ -307,12 +307,12 @@ else
 fi
 EOF
 
-    chmod +x "${VM_DIR}/stop-core.sh"
+    chmod +x "${VM_DIR}/stop-node.sh"
     
     # Create status script
-    cat > "${VM_DIR}/status-core.sh" << 'EOF'
+    cat > "${VM_DIR}/status-node.sh" << 'EOF'
 #!/bin/bash
-VMDIR="${HOME}/vms/trustnet/core"
+VMDIR="${HOME}/vms/trustnet/node"
 VM_PORT=2223
 VM_HOSTNAME="trustnet.local"
 VM_USER="warden"
@@ -365,12 +365,12 @@ fi
 
 echo -n "Checking VM disk files... "
 DISKS_OK=1
-if [ ! -f "$VMDIR/trustnet.qcow2" ]; then
+if [ ! -f "$VMDIR/node.qcow2" ]; then
     echo -e "${RED}✗ System disk missing${NC}"
     DISKS_OK=0
-elif [ ! -f "$VMDIR/trustnet-cache.qcow2" ]; then
+elif [ ! -f "$VMDIR/node-cache.qcow2" ]; then
     echo -e "${YELLOW}⚠ Cache disk missing (optional)${NC}"
-elif [ ! -f "$VMDIR/trustnet-data.qcow2" ]; then
+elif [ ! -f "$VMDIR/node-data.qcow2" ]; then
     echo -e "${YELLOW}⚠ Data disk missing (optional)${NC}"
 else
     echo -e "${GREEN}✓ All disk files present${NC}"
