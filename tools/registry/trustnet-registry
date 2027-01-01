@@ -1,0 +1,8 @@
+#!/sbin/openrc-run
+name="TrustNet Registry"
+description="TrustNet node and module registry"
+command="/usr/bin/python3"
+command_args="/opt/trustnet/registry/registry_api.py"
+command_background=true
+pidfile="/run/trustnet-registry.pid"
+depend() { need net; after caddy; }

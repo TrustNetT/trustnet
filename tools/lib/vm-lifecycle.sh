@@ -171,7 +171,7 @@ create_disks() {
             echo
             if [[ ! $REPLY =~ ^[Yy]$ ]]; then
                 log_error "Installation cancelled by user"
-                log_info "To keep existing installation, use the start script: ~/vms/trustnet/start-trustnet.sh"
+                log_info "To keep existing installation, use the start script: ~/vms/trustnet/node/start-node.sh"
                 exit 1
             fi
             log_info "Removing old system disk for fresh installation..."

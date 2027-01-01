@@ -28,6 +28,10 @@ Documentation is organized by topic:
 - [Build Artifacts](build/BUILD_ARTIFACTS.md) - Preserved binary/build artifact information
 - [Tools Index](tools/TOOLS_INDEX.md) - Relocated scripts and publishing tools
 
+## Node and Registry Architecture
+
+- [Node, Registry, and Modules](technical/NODE_REGISTRY_AND_MODULES.md) - Node responsibilities, registry responsibilities, module catalog, package format, lifecycle, and implementation sequence
+
 ## Developer Reference
 
 - [TrustNet Developer Reference](DEVELOPER_REFERENCE.md) - Current repository, Android, infrastructure, safety, and development guidance

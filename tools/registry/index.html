@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustNet Registry</title>
+  <style>
+    :root{--coral:#fd8378;--gold:#fdcc4c;--cyan:#2098ba;--ink:#111827;--muted:#6b7280;--canvas:#f7f5f2;--line:#e5e7eb}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 18%,rgba(253,131,120,.16),transparent 24rem),radial-gradient(circle at 88% 82%,rgba(32,152,186,.14),transparent 26rem),var(--canvas);color:var(--ink)}
+    header{height:72px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.82);border-bottom:1px solid var(--line)}
+    nav{display:flex;gap:18px}nav a{color:var(--ink);text-decoration:none;font-weight:600}nav a:hover{color:var(--cyan)}
+    main{max-width:1180px;margin:32px auto;padding:0 20px}.panel{background:white;border:1px solid var(--line);border-top:6px solid var(--cyan);border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(17,24,39,.10)}
+    .tabs{display:flex;gap:8px;margin:20px 0}.tab{border:1px solid var(--line);background:white;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}.tab.active{background:var(--cyan);color:white;border-color:var(--cyan)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{border:1px solid var(--line);border-radius:12px;padding:18px}.badge{display:inline-block;border-radius:999px;padding:5px 9px;font-weight:700;font-size:12px;background:#eaf7fa;color:#187f9c}.badge.registry{background:#fff4bd;color:#7a5a00}.badge.offline{background:#fff1f2;color:#991b1b}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase}
+    .hidden{display:none}.actions{display:flex;gap:8px}.actions button{border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer;background:var(--cyan);color:white}.actions button.warn{background:var(--coral);color:var(--ink)}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <header><strong>TrustNet Registry</strong><nav><a href="https://trustnet.local">Node</a><a href="https://rpc.trustnet.local">RPC</a><a href="https://api.trustnet.local">REST</a><a href="https://modules.trustnet.local">Modules</a></nav></header>
+  <main><section class="panel">
+    <h1>Registry Control Plane</h1>
+    <div class="tabs"><button class="tab active" data-tab="components">Nodes and Registries</button><button class="tab" data-tab="modules">Module Catalog</button></div>
+    <section id="components">
+      <table><thead><tr><th>Type</th><th>ID</th><th>Endpoint</th><th>State</th><th>Reputation</th><th>Source</th><th>Actions</th></tr></thead><tbody id="componentRows"></tbody></table>
+    </section>
+    <section id="modules" class="hidden"><div class="grid" id="moduleCards"></div></section>
+  </section></main>
+  <script>
+    const tabs=document.querySelectorAll('.tab');
+    tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelectorAll('#components,#modules').forEach(s=>s.classList.add('hidden'));document.getElementById(t.dataset.tab).classList.remove('hidden')});
+    async function load(){const [c,m]=await Promise.all([fetch('/api/v1/registry/components').then(r=>r.json()),fetch('/api/v1/modules/catalog').then(r=>r.json())]);document.getElementById('componentRows').innerHTML=(c.components||[]).map(x=>`<tr><td><span class="badge ${x.type==='registry'?'registry':''}">${x.type}</span></td><td>${x.id}</td><td>${x.endpoint}</td><td>${x.state}</td><td>${x.reputation}</td><td>${x.source}</td><td><div class="actions"><button>Verify</button><button class="warn">Quarantine</button></div></td></tr>`).join('')||( '<tr><td colspan="7">No discovered components</td></tr>');document.getElementById('moduleCards').innerHTML=(m.modules||[]).map(x=>`<article class="card"><h3>${x.name}</h3><span class="badge">${x.status}</span><p>${x.publisher} · v${x.version}</p><p>${x.description||''}</p></article>`).join('')}
+    load();
+  </script>
+</body>
+</html>

@@ -135,8 +135,8 @@ if is_port_in_use "$VM_SSH_PORT"; then
         log "→ Attempting graceful shutdown of existing VM..."
         
         # Try to stop the existing VM using its stop script
-        if [ -f "$HOME/vms/trustnet/stop-trustnet.sh" ]; then
-            bash "$HOME/vms/trustnet/stop-trustnet.sh" 2>/dev/null || true
+        if [ -f "$HOME/vms/trustnet/node/stop-node.sh" ]; then
+            bash "$HOME/vms/trustnet/node/stop-node.sh" 2>/dev/null || true
             
             # Wait for port to be free (max 30 seconds)
             log "→ Waiting for port $VM_SSH_PORT to be released..."
@@ -152,11 +152,11 @@ if is_port_in_use "$VM_SSH_PORT"; then
                 log "✓ Port $VM_SSH_PORT is now available"
             else
                 log_error "Port $VM_SSH_PORT still in use after 30 seconds"
-                log_error "Please manually stop the VM: bash $HOME/vms/trustnet/stop-trustnet.sh"
+                log_error "Please manually stop the VM: bash $HOME/vms/trustnet/node/stop-node.sh"
                 exit 1
             fi
         else
-            log_error "Cannot find stop script: $HOME/vms/trustnet/stop-trustnet.sh"
+            log_error "Cannot find stop script: $HOME/vms/trustnet/node/stop-node.sh"
             log_error "Please manually stop the existing VM and try again"
             exit 1
         fi
@@ -340,7 +340,7 @@ done
 log "✓ v1.1.0 components downloaded"
 
 # Create local directories for v1.1.0
-VM_DIR="${HOME}/vms/trustnet"
+VM_DIR="${HOME}/vms/trustnet/node"
 API_DIR="$VM_DIR/api"
 WEB_DIR="$VM_DIR/web"
 mkdir -p "$API_DIR" "$WEB_DIR/templates"

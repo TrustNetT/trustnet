@@ -91,8 +91,8 @@ fi
 # This ensures cache, backups, and keys are in one place
 CACHE_DIR="${HOME}/.trustnet/cache"
 
-VM_DIR="${HOME}/vms/trustnet"
-VM_NAME="trustnet"
+VM_DIR="${HOME}/vms/trustnet/node"
+VM_NAME="node"
 VM_MEMORY="2G"
 VM_CPUS="2"
 VM_SSH_PORT="${VM_SSH_PORT:-2223}"
@@ -106,9 +106,9 @@ SSH_KEY_NAME="trustnet-warden"
 SYSTEM_DISK_SIZE="20G"
 CACHE_DISK_SIZE="5G"
 DATA_DISK_SIZE="30G"
-SYSTEM_DISK="${VM_DIR}/${VM_NAME}.qcow2"
-CACHE_DISK="${VM_DIR}/${VM_NAME}-cache.qcow2"
-DATA_DISK="${VM_DIR}/${VM_NAME}-data.qcow2"
+SYSTEM_DISK="${VM_DIR}/node.qcow2"
+CACHE_DISK="${VM_DIR}/node-cache.qcow2"
+DATA_DISK="${VM_DIR}/node-data.qcow2"
 
 # Alpine configuration (will be auto-detected to latest stable)
 ALPINE_VERSION=""  # Auto-detect latest
@@ -198,18 +198,18 @@ generate_start_script() {
     
     local uefi_fw=$(find_uefi_firmware)
     
-    cat > "${VM_DIR}/start-trustnet.sh" << EOF
+    cat > "${VM_DIR}/start-node.sh" << EOF
 #!/bin/bash
 # Always use the actual VM directory, not symlink location
-VM_DIR="\${HOME}/vms/trustnet"
-SYSTEM_DISK="${SYSTEM_DISK}"
-CACHE_DISK="${CACHE_DISK}"
-DATA_DISK="${DATA_DISK}"
+VM_DIR="\${HOME}/vms/trustnet/node"
+SYSTEM_DISK="\${VM_DIR}/node.qcow2"
+CACHE_DISK="\${VM_DIR}/node-cache.qcow2"
+DATA_DISK="\${VM_DIR}/node-data.qcow2"
 UEFI_FW="${uefi_fw}"
 VM_MEMORY="${VM_MEMORY}"
 VM_CPUS="${VM_CPUS}"
 SSH_PORT="${VM_SSH_PORT}"
-PID_FILE="\${VM_DIR}/trustnet.pid"
+PID_FILE="\${VM_DIR}/node.pid"
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -282,13 +282,13 @@ echo "  SSH: ssh trustnet"
 echo "  Web UI: https://trustnet.local"
 EOF
 
-    chmod +x "${VM_DIR}/start-trustnet.sh"
+    chmod +x "${VM_DIR}/start-node.sh"
     
     # Create stop script
-    cat > "${VM_DIR}/stop-trustnet.sh" << 'EOF'
+    cat > "${VM_DIR}/stop-node.sh" << 'EOF'
 #!/bin/bash
-VM_DIR="${HOME}/vms/trustnet"
-PID_FILE="${VM_DIR}/trustnet.pid"
+VM_DIR="${HOME}/vms/trustnet/node"
+PID_FILE="${VM_DIR}/node.pid"
 
 if [ ! -f "$PID_FILE" ]; then
     echo "TrustNet Node is not running"
@@ -307,12 +307,12 @@ else
 fi
 EOF
 
-    chmod +x "${VM_DIR}/stop-trustnet.sh"
+    chmod +x "${VM_DIR}/stop-node.sh"
     
     # Create status script
-    cat > "${VM_DIR}/status-trustnet.sh" << 'EOF'
+    cat > "${VM_DIR}/status-node.sh" << 'EOF'
 #!/bin/bash
-VMDIR="${HOME}/vms/trustnet"
+VMDIR="${HOME}/vms/trustnet/node"
 VM_PORT=2223
 VM_HOSTNAME="trustnet.local"
 VM_USER="warden"
@@ -354,7 +354,7 @@ else
 fi
 
 echo -n "Checking QEMU process... "
-PID_FILE="${VMDIR}/trustnet.pid"
+PID_FILE="${VMDIR}/node.pid"
 if [ -f "$PID_FILE" ] && sudo kill -0 $(cat "$PID_FILE") 2>/dev/null; then
     echo -e "${GREEN}✓ QEMU RUNNING${NC}"
     QEMU_RUNNING=1
@@ -411,9 +411,9 @@ if [ $QEMU_RUNNING -eq 1 ] && [ $SSH_OK -eq 1 ]; then
     echo "  Modules:  https://modules.trustnet.local"
     echo ""
     echo "Management:"
-    echo "  Start:   ~/vms/trustnet/start-trustnet.sh"
-    echo "  Stop:    ~/vms/trustnet/stop-trustnet.sh"
-    echo "  Status:  ~/vms/trustnet/status-trustnet.sh"
+    echo "  Start:   ~/vms/trustnet/node/start-node.sh"
+    echo "  Stop:    ~/vms/trustnet/node/stop-node.sh"
+    echo "  Status:  ~/vms/trustnet/node/status-node.sh"
     EXIT_CODE=0
 elif [ $QEMU_RUNNING -eq 1 ] && [ $PORT_OPEN -eq 1 ]; then
     echo -e "${YELLOW}⚠ TrustNet VM is RUNNING but SSH is NOT RESPONDING${NC}"
@@ -425,7 +425,7 @@ elif [ $QEMU_RUNNING -eq 1 ]; then
     EXIT_CODE=2
 else
     echo -e "${RED}✗ TrustNet VM is NOT RUNNING${NC}"
-    echo "  To start: bash $VMDIR/start-trustnet.sh"
+    echo "  To start: bash $VMDIR/start-node.sh"
     EXIT_CODE=3
 fi
 
@@ -435,7 +435,7 @@ echo ""
 exit $EXIT_CODE
 EOF
 
-    chmod +x "${VM_DIR}/status-trustnet.sh"
+    chmod +x "${VM_DIR}/status-node.sh"
     
     log_success "Start/stop/status scripts created"
 }
@@ -552,9 +552,9 @@ Node Configuration:
   Keys: ~/trustnet/keys
   
 VM Management:
-  Start: ~/vms/trustnet/start-trustnet.sh
-  Stop: ~/vms/trustnet/stop-trustnet.sh
-  Directory: ~/vms/trustnet
+  Start: ~/vms/trustnet/node/start-node.sh
+  Stop: ~/vms/trustnet/node/stop-node.sh
+  Directory: ~/vms/trustnet/node
 
 Next Steps:
   1. Access web UI: https://trustnet.local
@@ -573,7 +573,218 @@ Documentation:
 ╚══════════════════════════════════════════════════════════════════════╝
 EOF
 
-    log_success "Credentials saved to ~/vms/trustnet/credentials.txt"
+    log_success "Credentials saved to ~/vms/trustnet/node/credentials.txt"
+}
+
+clone_clean_core_and_create_registry() {
+    local trustnet_root="${HOME}/vms/trustnet"
+    local core_dir="${trustnet_root}/core"
+    local node_dir="${trustnet_root}/node"
+    local registry_dir="${trustnet_root}/reg"
+
+    log "Creating core, node, and registry disk layout..."
+    mkdir -p "$core_dir" "$node_dir" "$registry_dir"
+
+    local source_system="${SYSTEM_DISK}"
+    local source_cache="${CACHE_DISK}"
+    local source_data="${DATA_DISK}"
+
+    cp --reflink=auto -f "$source_system" "$core_dir/core.qcow2"
+    cp --reflink=auto -f "$source_cache" "$core_dir/core-cache.qcow2"
+    cp --reflink=auto -f "$source_data" "$core_dir/core-data.qcow2"
+
+    cp --reflink=auto -f "$source_system" "$registry_dir/reg.qcow2"
+    cp --reflink=auto -f "$source_cache" "$registry_dir/reg-cache.qcow2"
+    cp --reflink=auto -f "$source_data" "$registry_dir/reg-data.qcow2"
+
+    SYSTEM_DISK="$node_dir/node.qcow2"
+    CACHE_DISK="$node_dir/node-cache.qcow2"
+    DATA_DISK="$node_dir/node-data.qcow2"
+    VM_DIR="$node_dir"
+
+    log_success "Core, node, and registry disks created"
+}
+
+generate_registry_start_script() {
+    local registry_dir="${HOME}/vms/trustnet/reg"
+    cat > "${registry_dir}/start-reg.sh" << 'EOF'
+#!/bin/bash
+set -euo pipefail
+
+VM_DIR="${HOME}/vms/trustnet/reg"
+PID_FILE="${VM_DIR}/reg.pid"
+
+if [ -f "$PID_FILE" ] && sudo kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+    echo "TrustNet Registry is already running"
+    exit 0
+fi
+
+HOST_ARCH=$(uname -m)
+if [ "$HOST_ARCH" = "x86_64" ] && [ -e /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+    ACCEL="-accel kvm"
+    CPU="-cpu host"
+    MACHINE="-M q35"
+else
+    ACCEL="-accel tcg"
+    CPU="-cpu qemu64"
+    MACHINE="-M q35"
+fi
+
+sudo qemu-system-x86_64 \
+    "$MACHINE" $ACCEL $CPU \
+    -smp 2 -m 4G \
+    -drive file="${VM_DIR}/reg.qcow2",if=virtio,format=qcow2 \
+    -drive file="${VM_DIR}/reg-cache.qcow2",if=virtio,format=qcow2 \
+    -drive file="${VM_DIR}/reg-data.qcow2",if=virtio,format=qcow2 \
+    -device virtio-net-pci,netdev=net0 \
+    -netdev user,id=net0,hostfwd=tcp::3223-:22,hostfwd=tcp::8053-:443 \
+    -display none -daemonize -pidfile "$PID_FILE"
+
+echo "✓ TrustNet Registry started"
+echo "  SSH: ssh trustnet-reg"
+echo "  Web: https://reg.trustnet.local"
+EOF
+
+    cat > "${registry_dir}/stop-reg.sh" << 'EOF'
+#!/bin/bash
+set -e
+VM_DIR="${HOME}/vms/trustnet/reg"
+PID_FILE="${VM_DIR}/reg.pid"
+if [ -f "$PID_FILE" ]; then
+    PID=$(cat "$PID_FILE")
+    if sudo kill -0 "$PID" 2>/dev/null; then
+        sudo kill "$PID"
+    fi
+    rm -f "$PID_FILE"
+fi
+echo "✓ TrustNet Registry stopped"
+EOF
+
+    cat > "${registry_dir}/status-reg.sh" << 'EOF'
+#!/bin/bash
+VM_DIR="${HOME}/vms/trustnet/reg"
+PID_FILE="${VM_DIR}/reg.pid"
+if [ -f "$PID_FILE" ] && sudo kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+    echo "Registry: RUNNING"
+else
+    echo "Registry: STOPPED"
+fi
+echo "  Web: https://reg.trustnet.local"
+echo "  SSH: ssh trustnet-reg"
+echo "  Health: https://reg.trustnet.local:8053/health"
+EOF
+
+    chmod +x "${registry_dir}/start-reg.sh" "${registry_dir}/stop-reg.sh" "${registry_dir}/status-reg.sh"
+}
+
+configure_registry_vm() {
+    log "Configuring TrustNet Registry VM..."
+    generate_registry_start_script
+
+    local registry_dir="${HOME}/vms/trustnet/reg"
+    local registry_key="${HOME}/.ssh/trustnet-registry-keeper"
+    mkdir -p "${HOME}/.ssh"
+    if [ ! -f "$registry_key" ]; then
+        ssh-keygen -t ed25519 -f "$registry_key" -N "" -C "keeper@reg.trustnet.local"
+    fi
+
+    export VM_DIR="$registry_dir"
+    export VM_NAME="reg"
+    export VM_SSH_PORT=3223
+    export VM_HOSTNAME="reg.trustnet.local"
+    export VM_USERNAME="keeper"
+    export SSH_KEY_NAME="trustnet-registry-keeper"
+    export VM_SSH_PRIVATE_KEY="$registry_key"
+    export VM_SSH_PUBLIC_KEY="${registry_key}.pub"
+    export VM_START_SCRIPT="${registry_dir}/start-reg.sh"
+    export SYSTEM_DISK="${registry_dir}/reg.qcow2"
+    export CACHE_DISK="${registry_dir}/reg-cache.qcow2"
+    export DATA_DISK="${registry_dir}/reg-data.qcow2"
+
+    configure_installed_vm
+
+    ssh -i "$VM_SSH_PRIVATE_KEY" -p "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$VM_USERNAME@localhost" \
+        "sudo apk add --no-cache python3 caddy && sudo mkdir -p /var/www/trustnet-registry /opt/trustnet/registry /var/lib/trustnet-registry/modules"
+
+    local page="${PROJECT_ROOT}/tools/registry/index.html"
+    local api="${PROJECT_ROOT}/tools/registry/registry_api.py"
+    local service="${PROJECT_ROOT}/tools/registry/trustnet-registry"
+
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$page" "${VM_USERNAME}@localhost:/tmp/registry-index.html"
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$api" "${VM_USERNAME}@localhost:/tmp/registry_api.py"
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$service" "${VM_USERNAME}@localhost:/tmp/trustnet-registry"
+
+    ssh -i "$VM_SSH_PRIVATE_KEY" -p "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$VM_USERNAME@localhost" << 'EOF'
+sudo cp /tmp/registry-index.html /var/www/trustnet-registry/index.html
+sudo cp /tmp/registry_api.py /opt/trustnet/registry/registry_api.py
+sudo cp /tmp/trustnet-registry /etc/init.d/trustnet-registry
+sudo chmod 755 /var/www/trustnet-registry/index.html /opt/trustnet/registry/registry_api.py /etc/init.d/trustnet-registry
+
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+    -keyout /tmp/reg.key -out /tmp/reg.crt \
+    -subj '/CN=*.trustnet.local' \
+    -addext 'subjectAltName=DNS:reg.trustnet.local,DNS:*.trustnet.local,DNS:trustnet.local' >/dev/null 2>&1
+sudo mkdir -p /etc/caddy/certs
+sudo cp /tmp/reg.crt /etc/caddy/certs/wildcard.crt
+sudo cp /tmp/reg.key /etc/caddy/certs/wildcard.key
+sudo chown caddy:caddy /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+sudo chmod 644 /etc/caddy/certs/wildcard.crt
+sudo chmod 640 /etc/caddy/certs/wildcard.key
+
+sudo tee /etc/caddy/Caddyfile >/dev/null << CADDYEOF
+reg.trustnet.local:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    handle /api/v1/registry* {
+        reverse_proxy http://127.0.0.1:8054
+    }
+    handle /api/v1/modules/catalog* {
+        reverse_proxy http://127.0.0.1:8054
+    }
+    handle {
+        root * /var/www/trustnet-registry
+        file_server
+    }
+}
+http://reg.trustnet.local {
+    redir https://reg.trustnet.local{uri} permanent
+}
+CADDYEOF
+
+sudo rc-update add caddy default 2>/dev/null || true
+sudo rc-update add trustnet-registry default 2>/dev/null || true
+sudo rc-service caddy restart 2>/dev/null || sudo rc-service caddy start
+sudo rc-service trustnet-registry restart 2>/dev/null || sudo rc-service trustnet-registry start
+EOF
+
+    local host_hosts_file="${HOME}/.ssh/config"
+    if [ -f "$host_hosts_file" ]; then
+        if ! grep -q '^Host trustnet-reg$' "$host_hosts_file"; then
+            cat >> "$host_hosts_file" << EOF
+
+# TrustNet Registry
+Host trustnet-reg
+    HostName localhost
+    Port ${VM_SSH_PORT}
+    User keeper
+    IdentityFile ${registry_key}
+    IdentitiesOnly yes
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+EOF
+        fi
+    fi
+
+    log_success "Registry VM base, Caddy, UI, and API configured"
 }
 
 print_completion_message() {
@@ -609,10 +820,10 @@ print_completion_message() {
     log "  Linux: sudo systemctl restart nscd"
     log ""
     log "  Credentials saved to:"
-    log "  ~/vms/trustnet/credentials.txt"
+    log "  ~/vms/trustnet/node/credentials.txt"
     log ""
     log "Start your node:"
-    log "  ${VM_DIR}/start-trustnet.sh"
+    log "  ~/vms/trustnet/node/start-node.sh"
     log ""
     log "Next steps:"
     log "  1. Add domains to your /etc/hosts (see above ⚠️)"
@@ -664,7 +875,10 @@ main() {
     start_vm_for_install
     
     # (Alpine installer runs automatically here via alpine-install.exp)
-    
+
+    # Preserve and clone the clean Alpine core disk before node-specific configuration
+    clone_clean_core_and_create_registry
+
     # Phase 3: Generate start script (needed before configure_installed_vm)
     generate_start_script
     
@@ -679,7 +893,7 @@ main() {
     
     # Phase 5b: Install v1.1.0 iOS setup components
     install_v1.1.0_components_via_ssh
-    
+
     # Phase 6: Configure SSL certificates
     install_certificates_on_host
     
@@ -689,6 +903,9 @@ main() {
     # Phase 8: Configure host SSH and save credentials
     configure_ssh_on_host
     save_credentials
+
+    # Phase 8b: Configure registry VM from the clean core clone
+    configure_registry_vm
     
     # Completion
     print_completion_message

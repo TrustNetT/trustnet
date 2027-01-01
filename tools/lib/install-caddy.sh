@@ -49,6 +49,21 @@ modules.${VM_HOSTNAME}:443 {
     handle /api/v1/modules* {
         reverse_proxy http://127.0.0.1:8090
     }
+
+    # Registry control plane
+    reg.${VM_HOSTNAME}:443 {
+        tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+        handle /api/v1/registry* {
+            reverse_proxy http://127.0.0.1:8054
+        }
+        handle /api/v1/modules/catalog* {
+            reverse_proxy http://127.0.0.1:8054
+        }
+        handle {
+            root * /var/www/trustnet-registry
+            file_server
+        }
+    }
     handle {
         root * /var/www/trustnet-modules
         file_server
@@ -73,6 +88,10 @@ http://api.${VM_HOSTNAME} {
 }
 
 http://modules.${VM_HOSTNAME} {
+    redir https://{host}{uri} permanent
+}
+
+http://reg.${VM_HOSTNAME} {
     redir https://{host}{uri} permanent
 }
 CADDY_EOF
