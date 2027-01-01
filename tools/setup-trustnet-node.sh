@@ -95,7 +95,7 @@ VM_DIR="${HOME}/vms/trustnet/core"
 VM_NAME="node"
 VM_MEMORY="2G"
 VM_CPUS="2"
-VM_SSH_PORT="${VM_SSH_PORT:-2223}"
+VM_SSH_PORT="${VM_SSH_PORT:-2222}"
 
 # TrustNet Node Configuration
 VM_HOSTNAME="trustnet.local"
@@ -314,7 +314,7 @@ EOF
     cat > "${VM_DIR}/status-node.sh" << 'EOF'
 #!/bin/bash
 VMDIR="${HOME}/vms/trustnet/node"
-VM_PORT=2223
+VM_PORT=2222
 VM_HOSTNAME="trustnet.local"
 VM_USER="warden"
 
@@ -656,7 +656,7 @@ sudo qemu-system-x86_64 \
     -drive file="${VM_DIR}/reg-cache.qcow2",if=virtio,format=qcow2 \
     -drive file="${VM_DIR}/reg-data.qcow2",if=virtio,format=qcow2 \
     -device virtio-net-pci,netdev=net0 \
-    -netdev user,id=net0,hostfwd=tcp::3223-:22,hostfwd=tcp::8053-:443 \
+    -netdev user,id=net0,hostfwd=tcp::2223-:22,hostfwd=tcp::8053-:443 \
     -serial file:"${VM_DIR}/console.log" -monitor none \
     -display none -daemonize -pidfile "$PID_FILE"
 
@@ -710,7 +710,7 @@ configure_registry_vm() {
 
     export VM_DIR="$registry_dir"
     export VM_NAME="reg"
-    export VM_SSH_PORT=3223
+    export VM_SSH_PORT=2223
     export VM_HOSTNAME="reg.trustnet.local"
     export VM_USERNAME="keeper"
     export SSH_KEY_NAME="trustnet-registry-keeper"

@@ -70,7 +70,7 @@ log "→ Checking SSH port availability..."
 
 VM_USERNAME="${VM_USERNAME:-warden}"
 VM_HOSTNAME="${VM_HOSTNAME:-trustnet.local}"
-VM_SSH_PORT="${VM_SSH_PORT:-2223}"
+VM_SSH_PORT="${VM_SSH_PORT:-2222}"
 ORIGINAL_PORT=$VM_SSH_PORT
 
 # Function to check if port is in use
@@ -105,6 +105,10 @@ find_available_port() {
     local attempt=0
     
     while [ $attempt -lt $max_attempts ]; do
+        if [ "$port" -eq 2223 ]; then
+            port=$((port + 1))
+            continue
+        fi
         if ! is_port_in_use "$port"; then
             echo "$port"
             return 0
@@ -187,6 +191,27 @@ if is_port_in_use "$VM_SSH_PORT"; then
     fi
 else
     log "✓ Port $VM_SSH_PORT is available"
+fi
+
+# Keep Registry SSH forwarding separate from Node SSH forwarding.
+if is_port_in_use 2223; then
+    if [ -f "$HOME/vms/trustnet/reg/stop-reg.sh" ]; then
+        log "⚠ Registry SSH port 2223 is in use"
+        log "→ Attempting to stop the existing TrustNet Registry VM..."
+        bash "$HOME/vms/trustnet/reg/stop-reg.sh" 2>/dev/null || true
+        retry_count=0
+        while is_port_in_use 2223 && [ $retry_count -lt 30 ]; do
+            sleep 1
+            retry_count=$((retry_count + 1))
+        done
+    fi
+    if is_port_in_use 2223; then
+        log_error "Registry SSH port 2223 is still in use"
+        log_error "Stop the process or TrustNet Registry VM using port 2223 before reinstalling"
+        exit 1
+    fi
+else
+    log "✓ Registry SSH port 2223 is available"
 fi
 
 # Export port for use in other scripts
