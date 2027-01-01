@@ -31,6 +31,7 @@ Documentation is organized by topic:
 ## Node and Registry Architecture
 
 - [Node, Registry, and Modules](technical/NODE_REGISTRY_AND_MODULES.md) - Node responsibilities, registry responsibilities, module catalog, package format, lifecycle, and implementation sequence
+- [TrustNet in Simple Terms](index/TRUSTNET_LAYPERSON_EXPLANATION.md) - Non-technical overview of TrustNet, nodes, registry, modules, and identity registration
 
 ## Developer Reference
 

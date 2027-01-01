@@ -88,8 +88,8 @@ sleep 2
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
 send "setup-disk -m sys /dev/vda\r"
 expect {
-    "WARNING" { send "y\r"; exp_continue }
-    "Erase" { send "y\r"; exp_continue }
+    -re "(WARNING|Erase|erase|continue).*" { send "y\r"; exp_continue }
+    -re "\\[y/N\\]|\\[n/y\\]|\\[y/n\\]" { send "y\r"; exp_continue }
     "#" { }
     timeout {
         puts "ERROR: Timeout during disk setup"

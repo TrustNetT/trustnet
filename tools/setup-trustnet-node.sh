@@ -91,7 +91,7 @@ fi
 # This ensures cache, backups, and keys are in one place
 CACHE_DIR="${HOME}/.trustnet/cache"
 
-VM_DIR="${HOME}/vms/trustnet/node"
+VM_DIR="${HOME}/vms/trustnet/core"
 VM_NAME="node"
 VM_MEMORY="2G"
 VM_CPUS="2"
@@ -106,9 +106,9 @@ SSH_KEY_NAME="trustnet-warden"
 SYSTEM_DISK_SIZE="20G"
 CACHE_DISK_SIZE="5G"
 DATA_DISK_SIZE="30G"
-SYSTEM_DISK="${VM_DIR}/node.qcow2"
-CACHE_DISK="${VM_DIR}/node-cache.qcow2"
-DATA_DISK="${VM_DIR}/node-data.qcow2"
+SYSTEM_DISK="${VM_DIR}/core.qcow2"
+CACHE_DISK="${VM_DIR}/core-cache.qcow2"
+DATA_DISK="${VM_DIR}/core-data.qcow2"
 
 # Alpine configuration (will be auto-detected to latest stable)
 ALPINE_VERSION=""  # Auto-detect latest
@@ -198,18 +198,18 @@ generate_start_script() {
     
     local uefi_fw=$(find_uefi_firmware)
     
-    cat > "${VM_DIR}/start-node.sh" << EOF
+    cat > "${VM_DIR}/start-core.sh" << EOF
 #!/bin/bash
 # Always use the actual VM directory, not symlink location
-VM_DIR="\${HOME}/vms/trustnet/node"
-SYSTEM_DISK="\${VM_DIR}/node.qcow2"
-CACHE_DISK="\${VM_DIR}/node-cache.qcow2"
-DATA_DISK="\${VM_DIR}/node-data.qcow2"
+VM_DIR="\${HOME}/vms/trustnet/core"
+SYSTEM_DISK="\${VM_DIR}/core.qcow2"
+CACHE_DISK="\${VM_DIR}/core-cache.qcow2"
+DATA_DISK="\${VM_DIR}/core-data.qcow2"
 UEFI_FW="${uefi_fw}"
 VM_MEMORY="${VM_MEMORY}"
 VM_CPUS="${VM_CPUS}"
 SSH_PORT="${VM_SSH_PORT}"
-PID_FILE="\${VM_DIR}/node.pid"
+PID_FILE="\${VM_DIR}/core.pid"
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -282,13 +282,13 @@ echo "  SSH: ssh trustnet"
 echo "  Web UI: https://trustnet.local"
 EOF
 
-    chmod +x "${VM_DIR}/start-node.sh"
+    chmod +x "${VM_DIR}/start-core.sh"
     
     # Create stop script
-    cat > "${VM_DIR}/stop-node.sh" << 'EOF'
+    cat > "${VM_DIR}/stop-core.sh" << 'EOF'
 #!/bin/bash
-VM_DIR="${HOME}/vms/trustnet/node"
-PID_FILE="${VM_DIR}/node.pid"
+VM_DIR="${HOME}/vms/trustnet/core"
+PID_FILE="${VM_DIR}/core.pid"
 
 if [ ! -f "$PID_FILE" ]; then
     echo "TrustNet Node is not running"
@@ -307,12 +307,12 @@ else
 fi
 EOF
 
-    chmod +x "${VM_DIR}/stop-node.sh"
+    chmod +x "${VM_DIR}/stop-core.sh"
     
     # Create status script
-    cat > "${VM_DIR}/status-node.sh" << 'EOF'
+    cat > "${VM_DIR}/status-core.sh" << 'EOF'
 #!/bin/bash
-VMDIR="${HOME}/vms/trustnet/node"
+VMDIR="${HOME}/vms/trustnet/core"
 VM_PORT=2223
 VM_HOSTNAME="trustnet.local"
 VM_USER="warden"
@@ -592,6 +592,10 @@ clone_clean_core_and_create_registry() {
     cp --reflink=auto -f "$source_system" "$core_dir/core.qcow2"
     cp --reflink=auto -f "$source_cache" "$core_dir/core-cache.qcow2"
     cp --reflink=auto -f "$source_data" "$core_dir/core-data.qcow2"
+
+    cp --reflink=auto -f "$core_dir/core.qcow2" "$node_dir/node.qcow2"
+    cp --reflink=auto -f "$core_dir/core-cache.qcow2" "$node_dir/node-cache.qcow2"
+    cp --reflink=auto -f "$core_dir/core-data.qcow2" "$node_dir/node-data.qcow2"
 
     cp --reflink=auto -f "$source_system" "$registry_dir/reg.qcow2"
     cp --reflink=auto -f "$source_cache" "$registry_dir/reg-cache.qcow2"
