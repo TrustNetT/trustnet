@@ -1,0 +1,199 @@
+================================================================================
+                    TRUSTNETID.APP RESPONSIVE MENU TESTING
+================================================================================
+
+STATUS: ✅ BUILD COMPLETE & LOCAL SERVER RUNNING
+
+LOCAL TEST SERVER:
+  URL:    http://localhost:9876/
+  Port:   9876
+  Status: LISTENING (Python3 http.server)
+  PID:    1291327
+
+================================================================================
+                              QUICK TEST STEPS
+================================================================================
+
+1. DESKTOP VIEW (>768px width)
+   ✓ Open browser: http://localhost:9876/
+   ✓ Verify: Top menu shows "Home | Download | Help | About | Privacy | Terms | Contact"
+   ✓ Verify: NO hamburger icon visible
+   ✓ Try hovering over menu items → should turn green (#10b981)
+
+2. MOBILE VIEW (≤768px width) - Using Chrome DevTools
+   ✓ Press: F12 (open Developer Tools)
+   ✓ Press: Ctrl+Shift+M (toggle device toolbar)
+   ✓ Select: iPhone 12 (390px) or Android device
+   ✓ Verify: Hamburger icon (☰) appears on top right
+   ✓ Verify: Top horizontal menu is HIDDEN
+   ✓ Click: Hamburger button
+   ✓ Verify: Menu slides down with all 7 links
+   ✓ Verify: Hamburger icon changes to X shape (rotated 45°)
+   ✓ Click: Any link (e.g., "About")
+   ✓ Verify: Menu closes automatically
+   ✓ Verify: Hamburger icon returns to 3-line shape
+
+3. TABLET VIEW (768px exactly)
+   ✓ In DevTools, set width to exactly 768px
+   ✓ Verify: Hamburger menu appears
+   ✓ Verify: Desktop menu is hidden
+   ✓ Toggle menu multiple times
+
+4. EDGE CASE TESTING
+   ✓ Test rapid clicking on hamburger (should not break)
+   ✓ Test clicking hamburger while menu is closing (should work)
+   ✓ Test scrolling page while menu is open (menu should close)
+   ✓ Test on different screen orientations (portrait/landscape)
+
+================================================================================
+                          RESPONSIVE BREAKPOINT
+================================================================================
+
+DESKTOP:   ≥769px  → Horizontal menu visible, hamburger HIDDEN
+MOBILE:    ≤768px  → Hamburger visible, horizontal menu HIDDEN
+
+Note: 768px is the standard tablet/mobile breakpoint (iPad portrait width)
+
+================================================================================
+                        DEVICE EMULATION SIZES
+================================================================================
+
+Device Name          │ Width  │ Expected
+─────────────────────┼────────┼──────────────────────
+iPhone 12            │ 390px  │ Hamburger menu
+iPhone 15 Pro        │ 393px  │ Hamburger menu
+Samsung Galaxy S24   │ 360px  │ Hamburger menu
+iPad (portrait)      │ 768px  │ Hamburger menu
+iPad (landscape)     │ 1024px │ Desktop menu
+Desktop (common)     │ 1920px │ Desktop menu
+Desktop (small)      │ 1280px │ Desktop menu
+
+================================================================================
+                         ANIMATION VERIFICATION
+================================================================================
+
+Hamburger Button Animation:
+  TOP LINE:     Rotates 45° clockwise, moves down
+  MIDDLE LINE:  Fades out (opacity: 0)
+  BOTTOM LINE:  Rotates -45° counter-clockwise, moves up
+  RESULT:       Appears as X shape
+
+Menu Animation:
+  OPENING:   Slides down smoothly from top
+  CLOSING:   Slides up smoothly
+  Duration:  <300ms (very smooth)
+
+================================================================================
+                       BROWSER DEVTOOLS GUIDE
+================================================================================
+
+Chrome/Chromium:
+  1. Press F12 to open DevTools
+  2. Press Ctrl+Shift+M to toggle device toolbar
+  3. Use dropdown to select device (iPhone 12, Galaxy S24, etc)
+  4. Resize width to test breakpoints
+  5. Open Console (F12 → Console tab) to check for JavaScript errors
+
+Firefox:
+  1. Press F12 to open DevTools
+  2. Click responsive design mode icon (Ctrl+Shift+M)
+  3. Select device from dropdown
+  4. Test responsiveness
+
+Safari:
+  1. Enable Developer Menu (Safari → Preferences → Advanced)
+  2. Develop → Enter Responsive Design Mode
+  3. Select device from dropdown
+
+================================================================================
+                            EXPECTED RESULTS
+================================================================================
+
+DESKTOP (>768px):
+  ✓ Menu displays horizontally
+  ✓ All 7 links visible in one line
+  ✓ NO hamburger button
+  ✓ Hover effects work (green color)
+  ✓ Header sticky when scrolling
+  ✓ Logo and title visible on left
+  ✓ Professional appearance
+
+MOBILE (≤768px):
+  ✓ Hamburger button visible (top right)
+  ✓ Hamburger is 24x24px clickable area
+  ✓ Desktop menu is hidden
+  ✓ Menu opens on hamburger click
+  ✓ All links stacked vertically
+  ✓ Full-width dropdown menu
+  ✓ Menu closes on link click
+  ✓ Hamburger animates smoothly
+
+ANIMATIONS:
+  ✓ No jumpy or glitchy movements
+  ✓ Smooth 45° rotation of lines
+  ✓ Fades are not abrupt
+  ✓ All transitions complete in <300ms
+  ✓ No visual lag on slower devices
+
+================================================================================
+                          COMMON ISSUES CHECKLIST
+================================================================================
+
+Issue: Menu doesn't appear on mobile
+  Solution: Check browser DevTools are showing viewport correctly
+
+Issue: Hamburger icon not animating
+  Solution: Check DevTools Console for JavaScript errors
+
+Issue: Menu items not clickable
+  Solution: Verify clicking the links navigates correctly
+
+Issue: Menu doesn't close after clicking link
+  Solution: Check JavaScript is enabled in browser
+
+Issue: Menu overlaps content
+  Solution: Check CSS media query is working (768px breakpoint)
+
+Issue: Hamburger button too small/large
+  Solution: Button should be 24x24px with padding for larger touch area
+
+================================================================================
+                           WHEN TESTING IS DONE
+================================================================================
+
+1. Stop the local test server:
+   $ kill 1291327
+   OR
+   $ pkill -f "http.server 9876"
+
+2. If everything looks good, deploy to production:
+   $ aws s3 sync dist/ s3://trustnetid-app/ --delete --region eu-west-2
+   $ aws cloudfront create-invalidation --distribution-id E39CC040BRJKTQ --paths "/*"
+
+3. Verify on production (https://trustnetid.app)
+
+4. Test on real mobile devices (iOS/Android)
+
+================================================================================
+                               HELPFUL LINKS
+================================================================================
+
+Full Documentation:
+  ~/GitProjects/TrustNet/trustnet-wip/RESPONSIVE_MENU_TEST.md
+  ~/GitProjects/TrustNet/trustnet-wip/activity/sprints/2026-11-04-responsive-hamburger-menu.md
+
+Modified File:
+  ~/GitProjects/TrustNet/trustnet-wip/trustnetid-app-web/src/layouts/Base.astro
+
+================================================================================
+                                   NOTES
+================================================================================
+
+- The hamburger menu is CSS-based (no images or SVG icons)
+- Uses vanilla JavaScript (no external dependencies)
+- Fully responsive with smooth animations
+- Accessible (includes aria-label for screen readers)
+- Auto-closes menu when any link is clicked (better UX)
+- Breakpoint at 768px (standard tablet/mobile divider)
+
+================================================================================

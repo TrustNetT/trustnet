@@ -10,28 +10,44 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background:
+                radial-gradient(circle at 12% 18%, rgba(253, 131, 120, 0.18), transparent 24rem),
+                radial-gradient(circle at 88% 82%, rgba(32, 152, 186, 0.16), transparent 26rem),
+                #f7f5f2;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            display: block;
         }
-        
+
+        .topnav {
+            height:72px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 32px;
+            background:rgba(255,255,255,.78);
+            border-bottom:1px solid #e5e7eb;
+        }
+        .topnav strong { color:#111827; }
+        .topnav nav { display:flex; gap:18px; }
+        .topnav a { color:#111827; text-decoration:none; font-weight:600; }
+        .topnav a:hover { color:#2098ba; }
+
         .container {
             max-width: 900px;
             width: 100%;
+            margin:40px auto;
+            padding:0 20px;
         }
-        
+
         .header {
             text-align: center;
-            color: white;
+            color: #111827;
             margin-bottom: 40px;
         }
-        
+
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
@@ -40,16 +56,16 @@
             justify-content: center;
             gap: 15px;
         }
-        
+
         .header p {
             font-size: 1.1em;
             opacity: 0.9;
         }
-        
+
         .icon {
             font-size: 1.2em;
         }
-        
+
         .card {
             background: white;
             border-radius: 12px;
@@ -57,10 +73,10 @@
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             margin-bottom: 20px;
         }
-        
+
         .status-badge {
             display: inline-block;
-            background: #10b981;
+            background: #2098ba;
             color: white;
             padding: 8px 16px;
             border-radius: 20px;
@@ -68,32 +84,32 @@
             font-size: 0.9em;
             margin-bottom: 20px;
         }
-        
+
         .info-section {
             margin-bottom: 30px;
         }
-        
+
         .info-section h2 {
             font-size: 1.3em;
             color: #1f2937;
             margin-bottom: 15px;
-            border-bottom: 2px solid #667eea;
+            border-bottom: 2px solid #2098ba;
             padding-bottom: 10px;
         }
-        
+
         .info-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
         }
-        
+
         .info-item {
             background: #f9fafb;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #fd8378;
         }
-        
+
         .info-label {
             font-size: 0.85em;
             color: #6b7280;
@@ -102,14 +118,14 @@
             letter-spacing: 0.5px;
             margin-bottom: 5px;
         }
-        
+
         .info-value {
             font-size: 1.1em;
             color: #111827;
             font-family: 'Monaco', 'Courier New', monospace;
             word-break: break-all;
         }
-        
+
         .code-block {
             background: #1f2937;
             color: #f3f4f6;
@@ -121,22 +137,22 @@
             font-size: 0.9em;
             line-height: 1.5;
         }
-        
+
         .endpoint-section {
-            background: #f0f4ff;
+            background: #fff5f3;
             padding: 20px;
             border-radius: 8px;
             margin-top: 15px;
         }
-        
+
         .endpoint-label {
             font-size: 0.85em;
-            color: #667eea;
+            color: #187f9c;
             font-weight: 600;
             text-transform: uppercase;
             margin-bottom: 8px;
         }
-        
+
         .endpoint-url {
             font-family: 'Monaco', 'Courier New', monospace;
             color: #1f2937;
@@ -144,45 +160,45 @@
             background: white;
             padding: 10px;
             border-radius: 4px;
-            border-left: 3px solid #667eea;
+            border-left: 3px solid #2098ba;
         }
-        
+
         .command-example {
             background: white;
             padding: 15px;
             border-radius: 4px;
             margin-top: 10px;
-            border-left: 3px solid #10b981;
+            border-left: 3px solid #fdcc4c;
         }
-        
+
         .command-label {
             font-size: 0.85em;
             color: #059669;
             font-weight: 600;
             margin-bottom: 8px;
         }
-        
+
         .command-text {
             font-family: 'Monaco', 'Courier New', monospace;
             color: #1f2937;
             word-break: break-all;
         }
-        
+
         .footer {
             text-align: center;
-            color: white;
+            color: #6b7280;
             margin-top: 40px;
             font-size: 0.9em;
             opacity: 0.8;
         }
-        
+
         .tabs {
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
             border-bottom: 2px solid #e5e7eb;
         }
-        
+
         .tab-button {
             padding: 10px 20px;
             background: none;
@@ -194,22 +210,31 @@
             font-weight: 500;
             transition: all 0.3s;
         }
-        
+
         .tab-button.active {
-            border-bottom-color: #667eea;
-            color: #667eea;
+            border-bottom-color: #2098ba;
+            color: #187f9c;
         }
-        
+
         .tab-content {
             display: none;
         }
-        
+
         .tab-content.active {
             display: block;
         }
     </style>
 </head>
 <body>
+    <header class="topnav">
+        <strong>TrustNet</strong>
+        <nav>
+            <a href="https://trustnet.local">Node</a>
+            <a href="https://rpc.trustnet.local">RPC</a>
+            <a href="https://api.trustnet.local">REST</a>
+            <a href="https://modules.trustnet.local">Modules</a>
+        </nav>
+    </header>
     <div class="container">
         <div class="header">
             <h1>
@@ -218,10 +243,10 @@
             </h1>
             <p>Blockchain Remote Procedure Call Interface</p>
         </div>
-        
+
         <div class="card">
             <span class="status-badge">✓ RUNNING</span>
-            
+
             <div class="info-section">
                 <h2>Service Status</h2>
                 <div class="info-grid">
@@ -243,31 +268,31 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Endpoint Information</h2>
-                
+
                 <div class="tabs">
                     <button class="tab-button active" onclick="switchTab(event, 'http')">HTTP</button>
                     <button class="tab-button" onclick="switchTab(event, 'websocket')">WebSocket</button>
                 </div>
-                
+
                 <div id="http" class="tab-content active">
                     <div class="endpoint-section">
                         <div class="endpoint-label">Base URL</div>
                         <div class="endpoint-url">https://rpc.trustnet.local</div>
                     </div>
-                    
+
                     <div class="command-example">
                         <div class="command-label">Get Status</div>
                         <div class="command-text">curl -s https://rpc.trustnet.local/status | jq .</div>
                     </div>
-                    
+
                     <div class="command-example">
                         <div class="command-label">Get Block</div>
                         <div class="command-text">curl -s https://rpc.trustnet.local/block?height=1 | jq .</div>
                     </div>
-                    
+
                     <div class="code-block" id="json-response">
 {
   "jsonrpc": "2.0",
@@ -284,18 +309,18 @@
 }
                     </div>
                 </div>
-                
+
                 <div id="websocket" class="tab-content">
                     <div class="endpoint-section">
                         <div class="endpoint-label">WebSocket URL</div>
                         <div class="endpoint-url">wss://rpc.trustnet.local/websocket</div>
                     </div>
-                    
+
                     <div class="command-example">
                         <div class="command-label">Connect Example</div>
                         <div class="command-text">wscat -c wss://rpc.trustnet.local/websocket</div>
                     </div>
-                    
+
                     <div class="code-block">
 {
   "jsonrpc": "2.0",
@@ -306,7 +331,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Common Methods</h2>
                 <div class="info-grid">
@@ -328,36 +353,36 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Documentation</h2>
                 <p style="color: #4b5563; line-height: 1.6; margin-bottom: 15px;">
-                    For detailed information about RPC methods, parameters, and responses, refer to the 
-                    <a href="https://docs.tendermint.com/master/rpc/" style="color: #667eea; text-decoration: none;">Tendermint RPC Documentation</a>.
+                    For detailed information about RPC methods, parameters, and responses, refer to the
+                    <a href="https://docs.tendermint.com/master/rpc/" style="color: #187f9c; text-decoration: none;">Tendermint RPC Documentation</a>.
                 </p>
             </div>
         </div>
-        
+
         <div class="footer">
             <p>TrustNet Blockchain Node • Powered by Cosmos SDK</p>
         </div>
     </div>
-    
+
     <script>
         function switchTab(event, tabName) {
             // Hide all tabs
             const tabs = document.querySelectorAll('.tab-content');
             tabs.forEach(tab => tab.classList.remove('active'));
-            
+
             // Remove active class from all buttons
             const buttons = document.querySelectorAll('.tab-button');
             buttons.forEach(btn => btn.classList.remove('active'));
-            
+
             // Show selected tab and mark button as active
             document.getElementById(tabName).classList.add('active');
             event.target.classList.add('active');
         }
-        
+
         // Fetch real data if available
         async function fetchStatus() {
             try {
@@ -367,21 +392,21 @@
                 if (response.ok) {
                     const data = await response.json();
                     if (data.result && data.result.sync_info) {
-                        document.getElementById('block-height').textContent = 
+                        document.getElementById('block-height').textContent =
                             data.result.sync_info.latest_block_height || 'Unknown';
                     }
                     if (data.result && data.result.node_info) {
-                        document.getElementById('node-id').textContent = 
+                        document.getElementById('node-id').textContent =
                             data.result.node_info.id || 'trustnet-validator-1';
                     }
-                    document.getElementById('json-response').textContent = 
+                    document.getElementById('json-response').textContent =
                         JSON.stringify(data, null, 2);
                 }
             } catch (error) {
                 console.log('Could not fetch real status (expected if blockchain not running)');
             }
         }
-        
+
         // Fetch status on page load
         fetchStatus();
     </script>

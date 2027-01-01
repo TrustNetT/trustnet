@@ -157,7 +157,7 @@ show_config() {
     echo "  VM SSH Port:      $VM_SSH_PORT"
     echo "  System Disk Size: $SYSTEM_DISK_SIZE"
     echo "  Data Disk Size:   $DATA_DISK_SIZE"
-    echo "  VM Directory:     $VM_DIR"
+    echo "  VM Directory:     ~/vms/trustnet"
 }
 
 ################################################################################

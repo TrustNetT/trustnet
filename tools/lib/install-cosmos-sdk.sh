@@ -160,25 +160,31 @@ cat > /tmp/index.html << 'HTML_EOF'
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(253,131,120,0.18), transparent 24rem),
+                radial-gradient(circle at 88% 82%, rgba(32,152,186,0.16), transparent 26rem),
+                #f7f5f2;
+            color: #111827;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         .container {
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-top: 6px solid #2098ba;
+            border-radius: 18px;
             padding: 40px;
             max-width: 800px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 24px 60px rgba(17,24,39,0.12);
         }
         h1 { font-size: 2.5em; margin-bottom: 10px; }
-        .subtitle { opacity: 0.9; margin-bottom: 30px; }
+        .subtitle { color: #6b7280; margin-bottom: 30px; }
         .status {
-            background: rgba(255,255,255,0.2);
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #fd8378;
             padding: 20px;
             border-radius: 10px;
             margin: 20px 0;
@@ -187,16 +193,16 @@ cat > /tmp/index.html << 'HTML_EOF'
             display: flex;
             justify-content: space-between;
             padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid #e5e7eb;
         }
         .status-item:last-child { border-bottom: none; }
         .status-value {
             font-weight: bold;
-            color: #4ade80;
+            color: #2098ba;
         }
         .button {
-            background: #4ade80;
-            color: #1a1a1a;
+            background: #2098ba;
+            color: #ffffff;
             padding: 12px 30px;
             border: none;
             border-radius: 8px;
@@ -204,7 +210,13 @@ cat > /tmp/index.html << 'HTML_EOF'
             cursor: pointer;
             margin: 10px 5px;
         }
-        .button:hover { background: #22c55e; }
+        .button:hover { background: #187f9c; }
+        .button.secondary {
+            background: #fd8378;
+            color: #111827;
+        }
+        .button.secondary:hover { background: #fdcc4c; }
+        .footer { color: #6b7280; }
     </style>
 </head>
 <body>
@@ -238,11 +250,11 @@ cat > /tmp/index.html << 'HTML_EOF'
         
         <div style="text-align: center; margin-top: 30px;">
             <button class="button" onclick="registerIdentity()">Register Identity</button>
-            <button class="button" onclick="viewTransactions()">View Transactions</button>
-            <button class="button" onclick="manageKeys()">Manage Keys</button>
+            <button class="button secondary" onclick="viewTransactions()">View Transactions</button>
+            <button class="button secondary" onclick="manageKeys()">Manage Keys</button>
         </div>
         
-        <div style="margin-top: 30px; text-align: center; opacity: 0.7; font-size: 0.9em;">
+        <div class="footer" style="margin-top: 30px; text-align: center; font-size: 0.9em;">
             <p>TrustNet Node Core v1.0.0 | Cosmos SDK | Tendermint BFT</p>
             <p style="margin-top: 5px;">Served via Caddy HTTPS with Let's Encrypt</p>
         </div>
@@ -265,7 +277,7 @@ cat > /tmp/index.html << 'HTML_EOF'
         // Simulate connection status update
         setTimeout(() => {
             document.getElementById('connection').textContent = 'Connected';
-            document.getElementById('connection').style.color = '#4ade80';
+            document.getElementById('connection').style.color = '#2098ba';
         }, 2000);
     </script>
 </body>
@@ -344,7 +356,7 @@ func statusHTML() string {
     <title>TrustNet RPC Status</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(circle at 12% 18%, rgba(253,131,120,0.18), transparent 24rem), radial-gradient(circle at 88% 82%, rgba(32,152,186,0.16), transparent 26rem), #f7f5f2; color: #111827; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
         .container { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px; padding: 40px; max-width: 800px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
         h1 { font-size: 2.5em; margin-bottom: 10px; }
         .status-badge { background: #4ade80; color: #1a1a1a; padding: 8px 16px; border-radius: 20px; display: inline-block; font-weight: 600; margin: 20px 0; }
@@ -398,7 +410,7 @@ func startP2P() error {
             if format == \"html\" {
                 w.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")
                 fmt.Fprint(w, \`<!DOCTYPE html>
-<html><head><meta charset=\"UTF-8\"><title>TrustNet P2P</title><style>body{font-family:sans-serif;background:#667eea;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center}</style></head><body><div><h1>🌐 TrustNet P2P Network</h1><p style=\"font-size:1.2em;opacity:0.9\">Peer-to-peer consensus communication</p><div style=\"background:rgba(255,255,255,0.2);padding:20px;border-radius:10px;margin:20px 0\"><p>✓ Listening on 0.0.0.0:26656</p><p style=\"opacity:0.8;font-size:0.9em;margin-top:10px\">Byzantine Fault Tolerant consensus</p></div></div></body></html>\`)
+<html><head><meta charset=\"UTF-8\"><title>TrustNet P2P</title><style>body{font-family:sans-serif;background:#f7f5f2;color:#111827;display:flex;align-items:center;justify-content:center;min-height:100vh}div{background:white;border:1px solid #e5e7eb;border-top:6px solid #2098ba;border-radius:18px;padding:40px;text-align:center;box-shadow:0 24px 60px rgba(17,24,39,.12)}h1{color:#111827}</style></head><body><div><h1>TrustNet P2P Network</h1><p style=\"font-size:1.2em;color:#6b7280\">Peer-to-peer consensus communication</p><div style=\"background:#f9fafb;border-left:4px solid #fd8378;padding:20px;border-radius:10px;margin:20px 0\"><p>Listening on 0.0.0.0:26656</p><p style=\"color:#6b7280;font-size:0.9em;margin-top:10px\">Byzantine Fault Tolerant consensus</p></div></div></body></html>\`)
             } else {
                 w.Header().Set(\"Content-Type\", \"application/json\")
                 fmt.Fprint(w, \"{\\\"p2p_port\\\":26656,\\\"network\\\":\\\"trustnet-core-1\\\",\\\"status\\\":\\\"operational\\\"}\")
@@ -441,7 +453,7 @@ func startAPI() error {
             if format == \"html\" {
                 w.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")
                 fmt.Fprint(w, \`<!DOCTYPE html>
-<html><head><meta charset=\"UTF-8\"><title>TrustNet API</title><style>body{font-family:sans-serif;background:#667eea;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center}</style></head><body><div><h1>📡 TrustNet REST API</h1><p style=\"font-size:1.2em;opacity:0.9\">Cosmos SDK REST API Endpoint</p><div style=\"background:rgba(255,255,255,0.2);padding:20px;border-radius:10px;margin:20px 0\"><p>✓ Listening on 0.0.0.0:1317</p><p style=\"opacity:0.8;font-size:0.9em;margin-top:10px\">Query blockchain state via REST</p></div></div></body></html>\`)
+<html><head><meta charset=\"UTF-8\"><title>TrustNet API</title><style>body{font-family:sans-serif;background:#f7f5f2;color:#111827;display:flex;align-items:center;justify-content:center;min-height:100vh}div{background:white;border:1px solid #e5e7eb;border-top:6px solid #2098ba;border-radius:18px;padding:40px;text-align:center;box-shadow:0 24px 60px rgba(17,24,39,.12)}h1{color:#111827}</style></head><body><div><h1>TrustNet REST API</h1><p style=\"font-size:1.2em;color:#6b7280\">Cosmos SDK REST API Endpoint</p><div style=\"background:#f9fafb;border-left:4px solid #fd8378;padding:20px;border-radius:10px;margin:20px 0\"><p>Listening on 0.0.0.0:1317</p><p style=\"color:#6b7280;font-size:0.9em;margin-top:10px\">Query blockchain state via REST</p></div></div></body></html>\`)
             } else {
                 w.Header().Set(\"Content-Type\", \"application/json\")
                 fmt.Fprint(w, \"{\\\"blocks\\\":[{\\\"header\\\":{\\\"height\\\":\\\"1\\\"}}]}\")

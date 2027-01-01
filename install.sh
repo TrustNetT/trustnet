@@ -239,6 +239,7 @@ MODULES=(
     "install-caddy.sh"
     "install-cosmos-sdk.sh"
     "install-certificates.sh"
+    "install-v1.1.0-components.sh"
     "setup-motd.sh"
 )
 
@@ -249,6 +250,25 @@ for module in "${MODULES[@]}"; do
     fi
     mv "lib/$module.tmp" "lib/$module"
     chmod +x "lib/$module"
+done
+
+# Download Module Manager assets
+mkdir -p tools/caddy-pages tools/module-manager tools/trustnetd
+
+DOWNLOADS=(
+    "tools/caddy-pages/modules.html:tools/caddy-pages/modules.html"
+    "tools/module-manager/modules_api.py:tools/module-manager/modules_api.py"
+    "tools/module-manager/trustnet-modules:tools/module-manager/trustnet-modules"
+    "tools/trustnetd/main.go:tools/trustnetd/main.go"
+)
+
+for download_spec in "${DOWNLOADS[@]}"; do
+    IFS=':' read -r source destination <<< "$download_spec"
+    if ! curl -fsSL "$RAW_URL/$BRANCH/$source?nocache=$(date +%s)" -o "$destination.tmp"; then
+        log_error "Failed to download: $source"
+        exit 1
+    fi
+    mv "$destination.tmp" "$destination"
 done
 
 log "✓ Scripts and modules downloaded"

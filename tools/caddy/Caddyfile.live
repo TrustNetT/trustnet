@@ -1,0 +1,42 @@
+trustnet.local:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    root * /var/www/trustnet
+    file_server
+}
+
+rpc.trustnet.local:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    reverse_proxy http://127.0.0.1:26657
+}
+
+api.trustnet.local:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    reverse_proxy http://127.0.0.1:1317
+}
+
+modules.trustnet.local:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    handle /api/v1/modules* {
+        reverse_proxy http://127.0.0.1:8090
+    }
+    handle {
+        root * /var/www/trustnet-modules
+        file_server
+    }
+}
+
+http://trustnet.local {
+    redir https://trustnet.local{uri} permanent
+}
+
+http://rpc.trustnet.local {
+    redir https://rpc.trustnet.local{uri} permanent
+}
+
+http://api.trustnet.local {
+    redir https://api.trustnet.local{uri} permanent
+}
+
+http://modules.trustnet.local {
+    redir https://modules.trustnet.local{uri} permanent
+}

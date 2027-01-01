@@ -67,8 +67,8 @@ Welcome to your TrustNet blockchain validator node!
   ✓ Firewall: Consensus and P2P traffic locked to localhost
 
 📖 Key Configuration Files:
-  Tendermint:  /home/warden/trustnet/config/config.toml
-  Genesis:     /home/warden/trustnet/config/genesis.json
+  Tendermint:  ~/trustnet/config/config.toml
+  Genesis:     ~/trustnet/config/genesis.json
   SSL Certs:   /etc/caddy/certs/wildcard.*
   Caddy Config: /etc/caddy/Caddyfile
 

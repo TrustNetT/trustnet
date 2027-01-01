@@ -1,0 +1,161 @@
+# TrustNet Root Document Index
+
+**Created:** 2027-01-01
+**Purpose:** Index of documents relocated from the TrustNet WIP repository root.
+
+## Moved Documents
+
+### Architecture
+
+- [INSTALLATION_AND_DEPLOYMENT_ARCHITECTURE.md](./architecture/INSTALLATION_AND_DEPLOYMENT_ARCHITECTURE.md)
+- [PROTOCOL_DISCOVERY_PLAN.md](./architecture/PROTOCOL_DISCOVERY_PLAN.md)
+- [README_BLOCKCHAIN.md](./architecture/README_BLOCKCHAIN.md)
+- [REGISTRY_ARCHITECTURE_DECISION.md](./architecture/REGISTRY_ARCHITECTURE_DECISION.md)
+- [REGISTRY_SERVICE_ARCHITECTURE.md](./architecture/REGISTRY_SERVICE_ARCHITECTURE.md)
+- [TRUSTNET_INSTALLATION_ARCHITECTURE.md](./architecture/TRUSTNET_INSTALLATION_ARCHITECTURE.md)
+- [TrustNet_Architecture.drawio](./architecture/TrustNet_Architecture.drawio)
+
+### Archive
+
+- [CHANGELOG.md](./archive/CHANGELOG.md)
+- [CHECKPOINT_SUMMARY.md](./archive/CHECKPOINT_SUMMARY.md)
+- [CURRENT_SITUATION_REPORT_2026-09-08.md](./archive/CURRENT_SITUATION_REPORT_2026-09-08.md)
+- [SESSION_END_SUMMARY_2026-08-14.md](./archive/SESSION_END_SUMMARY_2026-08-14.md)
+- [SESSION_SUMMARY.md](./archive/root/SESSION_SUMMARY.md)
+- [SESSION_SUMMARY_2026_09_10.md](./archive/SESSION_SUMMARY_2026_09_10.md)
+- [VERSION_DISPLAY_IMPLEMENTATION.md](./archive/VERSION_DISPLAY_IMPLEMENTATION.md)
+- [WEEK1_SUMMARY.md](./archive/WEEK1_SUMMARY.md)
+
+### Deployment
+
+- [APP_SIGNING_GUIDE.md](./deployment/APP_SIGNING_GUIDE.md)
+- [APP_SIGNING_QUICK_START.md](./deployment/APP_SIGNING_QUICK_START.md)
+- [AWS_DEPLOYMENT_GUIDE.md](./deployment/AWS_DEPLOYMENT_GUIDE.md)
+- [DEPLOYMENT_ACTION_PLAN.md](./deployment/DEPLOYMENT_ACTION_PLAN.md)
+- [DEPLOYMENT_INDEX.md](./deployment/DEPLOYMENT_INDEX.md)
+- [DEPLOYMENT_READY_SUMMARY.md](./deployment/DEPLOYMENT_READY_SUMMARY.md)
+- [DEPLOYMENT_STATUS.md](./deployment/DEPLOYMENT_STATUS.md)
+- [DEPLOYMENT_USING_EXISTING_PATTERN.md](./deployment/DEPLOYMENT_USING_EXISTING_PATTERN.md)
+- [GOOGLE_PLAY_INTERNAL_TESTING_GUIDE.md](./deployment/GOOGLE_PLAY_INTERNAL_TESTING_GUIDE.md)
+- [GOOGLE_PLAY_PUBLICATION_GUIDE.md](./deployment/GOOGLE_PLAY_PUBLICATION_GUIDE.md)
+- [INSTALLATION_GUIDE.md](./deployment/INSTALLATION_GUIDE.md)
+- [INSTALLER_GUIDE.md](./deployment/INSTALLER_GUIDE.md)
+- [KEYSTORE_AND_SIGNING_RECORD.md](./deployment/KEYSTORE_AND_SIGNING_RECORD.md)
+- [PRE_DEPLOYMENT_CHECKLIST.md](./deployment/PRE_DEPLOYMENT_CHECKLIST.md)
+- [PROTOTYPE_OVERVIEW.txt](./deployment/PROTOTYPE_OVERVIEW.txt)
+- [PUBLICATION_STATUS.txt](./deployment/PUBLICATION_STATUS.txt)
+- [READY_FOR_NFC_TESTING.md](./deployment/READY_FOR_NFC_TESTING.md)
+- [TRUSTNETID_APP_DEPLOYMENT_READINESS.md](./deployment/TRUSTNETID_APP_DEPLOYMENT_READINESS.md)
+
+### Getting Started
+
+- [NFC_EXCLUSIVITY_FIX_TESTING_GUIDE.md](./getting-started/NFC_EXCLUSIVITY_FIX_TESTING_GUIDE.md)
+- [QUICK_START.md](./getting-started/QUICK_START.md)
+- [TESTING_GUIDE.txt](./getting-started/TESTING_GUIDE.txt)
+
+### Index
+
+- [DOCUMENTATION_INDEX.md](./archive/root/DOCUMENTATION_INDEX.md)
+- [FEATURES.md](./index/FEATURES.md)
+
+### Operations
+
+- [copilot-instructions.md](./operations/copilot-instructions.md)
+
+### Strategy
+
+- [APPENDIX_WEB3_GLOSSARY.md](./strategy/APPENDIX_WEB3_GLOSSARY.md)
+- [FUNDING_STRATEGY.md](./archive/root/FUNDING_STRATEGY.md)
+- [TRUSTCOIN_ECONOMICS.md](./strategy/TRUSTCOIN_ECONOMICS.md)
+
+### Technical
+
+- [DISCOVERY_COMPARISON.md](./technical/DISCOVERY_COMPARISON.md)
+- [FACTORYVM_REUSE_ANALYSIS.md](./technical/FACTORYVM_REUSE_ANALYSIS.md)
+- [HYBRID_DISCOVERY_GUIDE.md](./technical/HYBRID_DISCOVERY_GUIDE.md)
+- [LIVE-TEST-EXECUTION-GUIDE.md](./technical/LIVE-TEST-EXECUTION-GUIDE.md)
+- [PHASE2_CHECKDIGIT_BUG_FIX.md](./technical/PHASE2_CHECKDIGIT_BUG_FIX.md)
+- [PHASE2_VISIBILITY_IMPLEMENTATION.md](./technical/PHASE2_VISIBILITY_IMPLEMENTATION.md)
+- [README_IMPLEMENTATION.md](./technical/README_IMPLEMENTATION.md)
+- [TRUSTNETID_APP_WEBSITE_PLAN.md](./technical/TRUSTNETID_APP_WEBSITE_PLAN.md)
+
+### Troubleshooting
+
+- [BAC_IMPLEMENTATION_COMPLETE.md](./troubleshooting/BAC_IMPLEMENTATION_COMPLETE.md)
+- [CHECKPOINT_NFC_AUTH_WORKING.md](./troubleshooting/CHECKPOINT_NFC_AUTH_WORKING.md)
+- [DEVICE_LOGCAT_2026-08-14_1444_BAC_FAILURE.log](./troubleshooting/DEVICE_LOGCAT_2026-08-14_1444_BAC_FAILURE.log)
+- [DIAGNOSTIC_REPORT_2026-09-06.md](./troubleshooting/DIAGNOSTIC_REPORT_2026-09-06.md)
+- [DIAGNOSTIC_REPORT_NFC_DG_READING.md](./troubleshooting/DIAGNOSTIC_REPORT_NFC_DG_READING.md)
+- [DIAGNOSTIC_REPORT_NFC_WORKFLOW.md](./troubleshooting/DIAGNOSTIC_REPORT_NFC_WORKFLOW.md)
+- [DIAGNOSTIC_REPORT_ROOT_CAUSE_SEPT22.md](./troubleshooting/DIAGNOSTIC_REPORT_ROOT_CAUSE_SEPT22.md)
+- [DIAGNOSTIC_REPORT_SEPT_22_2026.md](./troubleshooting/DIAGNOSTIC_REPORT_SEPT_22_2026.md)
+- [ERROR_REPORT_SEPT23_IV_FIX.md](./troubleshooting/ERROR_REPORT_SEPT23_IV_FIX.md)
+- [FAILURE_ANALYSIS_SEPT23_2026.md](./troubleshooting/FAILURE_ANALYSIS_SEPT23_2026.md)
+- [JMRTD_0.7.33_MUTUAL_AUTH_FAILURE_HELP_NEEDED.md](./troubleshooting/JMRTD_0.7.33_MUTUAL_AUTH_FAILURE_HELP_NEEDED.md)
+- [NFC_AUTH_DIAGNOSTIC_REPORT.md](./troubleshooting/NFC_AUTH_DIAGNOSTIC_REPORT.md)
+- [NFC_BAC_0x6D00_ERROR_DETAILED_REPORT.md](./troubleshooting/NFC_BAC_0x6D00_ERROR_DETAILED_REPORT.md)
+- [NFC_BAC_AUTHENTICATION_ERROR_REPORT.md](./troubleshooting/NFC_BAC_AUTHENTICATION_ERROR_REPORT.md)
+- [NFC_DIAGNOSTIC_REPORT.md](./troubleshooting/NFC_DIAGNOSTIC_REPORT.md)
+- [NFC_EXCLUSIVITY_FIX_SUMMARY.md](./troubleshooting/NFC_EXCLUSIVITY_FIX_SUMMARY.md)
+- [NFC_READER_SELECTION_TEST_PLAN.md](./troubleshooting/NFC_READER_SELECTION_TEST_PLAN.md)
+- [RESPONSIVE_MENU_TEST.md](./troubleshooting/RESPONSIVE_MENU_TEST.md)
+- [ROOT_CAUSE_AND_FIX.md](./troubleshooting/ROOT_CAUSE_AND_FIX.md)
+- [SIGNING_KEY_ISSUE_ANALYSIS.md](./troubleshooting/SIGNING_KEY_ISSUE_ANALYSIS.md)
+- [TECHNICAL_DIAGNOSIS_REPORT.md](./troubleshooting/TECHNICAL_DIAGNOSIS_REPORT.md)
+
+## Collisions Preserved in Archive
+
+These files had conflicting destination names and were preserved under `archive/root/`.
+
+- [DOCUMENTATION_INDEX.md](./archive/root/DOCUMENTATION_INDEX.md) - original category target: `index/DOCUMENTATION_INDEX.md`
+- [FUNDING_STRATEGY.md](./archive/root/FUNDING_STRATEGY.md) - original category target: `strategy/FUNDING_STRATEGY.md`
+- [SESSION_SUMMARY.md](./archive/root/SESSION_SUMMARY.md) - original category target: `archive/SESSION_SUMMARY.md`
+
+## Exact Duplicate Documents
+
+These root copies were identical to an existing document in `docs/`; the existing copy is retained.
+
+- ALPINE_VALIDATION_SUCCESS.md - retained at [`technical/ALPINE_VALIDATION_SUCCESS.md`](./technical/ALPINE_VALIDATION_SUCCESS.md)
+- ARCHITECTURE_DECISIONS.md - retained at [`architecture/ARCHITECTURE_DECISIONS.md`](./architecture/ARCHITECTURE_DECISIONS.md)
+- ARCHITECTURE_DECISION_GUIDE.md - retained at [`architecture/ARCHITECTURE_DECISION_GUIDE.md`](./architecture/ARCHITECTURE_DECISION_GUIDE.md)
+- ARCHITECTURE_DIAGRAM_README.md - retained at [`architecture/ARCHITECTURE_DIAGRAM_README.md`](./architecture/ARCHITECTURE_DIAGRAM_README.md)
+- ARCHITECTURE_DISCUSSION.md - retained at [`architecture/ARCHITECTURE_DISCUSSION.md`](./architecture/ARCHITECTURE_DISCUSSION.md)
+- BLOCKCHAIN_ARCHITECTURE.md - retained at [`architecture/BLOCKCHAIN_ARCHITECTURE.md`](./architecture/BLOCKCHAIN_ARCHITECTURE.md)
+- BOOTSTRAP_SCENARIOS.md - retained at [`technical/BOOTSTRAP_SCENARIOS.md`](./technical/BOOTSTRAP_SCENARIOS.md)
+- COST_ANALYSIS.md - retained at [`strategy/COST_ANALYSIS.md`](./strategy/COST_ANALYSIS.md)
+- DECISION_POINTS.md - retained at [`index/DECISION_POINTS.md`](./index/DECISION_POINTS.md)
+- HEARTBEAT_IMPLEMENTATION.md - retained at [`technical/HEARTBEAT_IMPLEMENTATION.md`](./technical/HEARTBEAT_IMPLEMENTATION.md)
+- HYBRID_DISCOVERY_TESTS.md - retained at [`technical/HYBRID_DISCOVERY_TESTS.md`](./technical/HYBRID_DISCOVERY_TESTS.md)
+- IMPLEMENTATION_ROADMAP.md - retained at [`strategy/IMPLEMENTATION_ROADMAP.md`](./strategy/IMPLEMENTATION_ROADMAP.md)
+- INDEX.md - retained at [`index/INDEX.md`](./index/INDEX.md)
+- MARKET_OPPORTUNITIES.md - retained at [`strategy/MARKET_OPPORTUNITIES.md`](./strategy/MARKET_OPPORTUNITIES.md)
+- MULTI_CHAIN_ARCHITECTURE.md - retained at [`technical/MULTI_CHAIN_ARCHITECTURE.md`](./technical/MULTI_CHAIN_ARCHITECTURE.md)
+- NETWORK_ISOLATION_IMPLEMENTATION.md - retained at [`technical/NETWORK_ISOLATION_IMPLEMENTATION.md`](./technical/NETWORK_ISOLATION_IMPLEMENTATION.md)
+- NETWORK_TOPOLOGY_CONCEPTS.md - retained at [`technical/NETWORK_TOPOLOGY_CONCEPTS.md`](./technical/NETWORK_TOPOLOGY_CONCEPTS.md)
+- NODE_LIFECYCLE_MANAGEMENT.md - retained at [`technical/NODE_LIFECYCLE_MANAGEMENT.md`](./technical/NODE_LIFECYCLE_MANAGEMENT.md)
+- NODE_NETWORK_ARCHITECTURE_PLANNING.md - retained at [`technical/NODE_NETWORK_ARCHITECTURE_PLANNING.md`](./technical/NODE_NETWORK_ARCHITECTURE_PLANNING.md)
+- NODE_REGISTRY_SERVICE_ARCHITECTURE.md - retained at [`technical/NODE_REGISTRY_SERVICE_ARCHITECTURE.md`](./technical/NODE_REGISTRY_SERVICE_ARCHITECTURE.md)
+- PHASED_DEVELOPMENT_ROADMAP.md - retained at [`strategy/PHASED_DEVELOPMENT_ROADMAP.md`](./strategy/PHASED_DEVELOPMENT_ROADMAP.md)
+- POC_DISTRIBUTED_NODE_NETWORK.md - retained at [`technical/POC_DISTRIBUTED_NODE_NETWORK.md`](./technical/POC_DISTRIBUTED_NODE_NETWORK.md)
+- POC_SPECIFICATION.md - retained at [`technical/POC_SPECIFICATION.md`](./technical/POC_SPECIFICATION.md)
+- PROJECT_STATUS.md - retained at [`index/PROJECT_STATUS.md`](./index/PROJECT_STATUS.md)
+- PROTOTYPE_INSTALLATION_WORKFLOW.md - retained at [`deployment/PROTOTYPE_INSTALLATION_WORKFLOW.md`](./deployment/PROTOTYPE_INSTALLATION_WORKFLOW.md)
+- QUICK_START_TESTING.md - retained at [`getting-started/QUICK_START_TESTING.md`](./getting-started/QUICK_START_TESTING.md)
+- SESSION_SUMMARY_JAN30.md - retained at [`archive/SESSION_SUMMARY_JAN30.md`](./archive/SESSION_SUMMARY_JAN30.md)
+- SESSION_SUMMARY_JAN31.md - retained at [`archive/SESSION_SUMMARY_JAN31.md`](./archive/SESSION_SUMMARY_JAN31.md)
+- TECHNOLOGY_STACK_DECISIONS.md - retained at [`technical/TECHNOLOGY_STACK_DECISIONS.md`](./technical/TECHNOLOGY_STACK_DECISIONS.md)
+- TESTING_GUIDE.md - retained at [`getting-started/TESTING_GUIDE.md`](./getting-started/TESTING_GUIDE.md)
+- TROUBLESHOOTING_REGISTRY_UNREACHABLE.md - retained at [`troubleshooting/TROUBLESHOOTING_REGISTRY_UNREACHABLE.md`](./troubleshooting/TROUBLESHOOTING_REGISTRY_UNREACHABLE.md)
+- UNIFIED_HYBRID_ARCHITECTURE.md - retained at [`technical/UNIFIED_HYBRID_ARCHITECTURE.md`](./technical/UNIFIED_HYBRID_ARCHITECTURE.md)
+- VM_LIFECYCLE_OVERVIEW.md - retained at [`technical/VM_LIFECYCLE_OVERVIEW.md`](./technical/VM_LIFECYCLE_OVERVIEW.md)
+- WEB3_NATIVE_STRATEGY.md - retained at [`technical/WEB3_NATIVE_STRATEGY.md`](./technical/WEB3_NATIVE_STRATEGY.md)
+- WHITEPAPER.md - retained at [`strategy/WHITEPAPER.md`](./strategy/WHITEPAPER.md)
+- YOUR_DECISION_NEEDED.md - retained at [`index/YOUR_DECISION_NEEDED.md`](./index/YOUR_DECISION_NEEDED.md)
+
+## Repository Documentation
+
+- [Documentation README](./README.md)
+- [Developer Reference](./DEVELOPER_REFERENCE.md)
+- [TrustNet Repository Status](./TRUSTNET_REPOSITORY_STATUS.md)
+- [Identity Module Specification](./IDENTITY_MODULE_SPECIFICATION.md)
+- [Registry Module Repository Investigation](./REGISTRY_MODULE_REPOSITORY_INVESTIGATION.md)

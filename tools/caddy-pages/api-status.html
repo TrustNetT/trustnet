@@ -10,28 +10,44 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background:
+                radial-gradient(circle at 12% 18%, rgba(253, 131, 120, 0.18), transparent 24rem),
+                radial-gradient(circle at 88% 82%, rgba(32, 152, 186, 0.16), transparent 26rem),
+                #f7f5f2;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            display: block;
         }
-        
+
+        .topnav {
+            height:72px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 32px;
+            background:rgba(255,255,255,.78);
+            border-bottom:1px solid #e5e7eb;
+        }
+        .topnav strong { color:#111827; }
+        .topnav nav { display:flex; gap:18px; }
+        .topnav a { color:#111827; text-decoration:none; font-weight:600; }
+        .topnav a:hover { color:#2098ba; }
+
         .container {
             max-width: 900px;
             width: 100%;
+            margin:40px auto;
+            padding:0 20px;
         }
-        
+
         .header {
             text-align: center;
-            color: white;
+            color: #111827;
             margin-bottom: 40px;
         }
-        
+
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
@@ -40,16 +56,16 @@
             justify-content: center;
             gap: 15px;
         }
-        
+
         .header p {
             font-size: 1.1em;
             opacity: 0.9;
         }
-        
+
         .icon {
             font-size: 1.2em;
         }
-        
+
         .card {
             background: white;
             border-radius: 12px;
@@ -57,10 +73,10 @@
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             margin-bottom: 20px;
         }
-        
+
         .status-badge {
             display: inline-block;
-            background: #10b981;
+            background: #2098ba;
             color: white;
             padding: 8px 16px;
             border-radius: 20px;
@@ -68,32 +84,32 @@
             font-size: 0.9em;
             margin-bottom: 20px;
         }
-        
+
         .info-section {
             margin-bottom: 30px;
         }
-        
+
         .info-section h2 {
             font-size: 1.3em;
             color: #1f2937;
             margin-bottom: 15px;
-            border-bottom: 2px solid #667eea;
+            border-bottom: 2px solid #2098ba;
             padding-bottom: 10px;
         }
-        
+
         .info-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
         }
-        
+
         .info-item {
             background: #f9fafb;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #fd8378;
         }
-        
+
         .info-label {
             font-size: 0.85em;
             color: #6b7280;
@@ -102,14 +118,14 @@
             letter-spacing: 0.5px;
             margin-bottom: 5px;
         }
-        
+
         .info-value {
             font-size: 1.1em;
             color: #111827;
             font-family: 'Monaco', 'Courier New', monospace;
             word-break: break-all;
         }
-        
+
         .code-block {
             background: #1f2937;
             color: #f3f4f6;
@@ -121,22 +137,22 @@
             font-size: 0.9em;
             line-height: 1.5;
         }
-        
+
         .endpoint-section {
-            background: #f0f4ff;
+            background: #fff5f3;
             padding: 20px;
             border-radius: 8px;
             margin-top: 15px;
         }
-        
+
         .endpoint-label {
             font-size: 0.85em;
-            color: #667eea;
+            color: #187f9c;
             font-weight: 600;
             text-transform: uppercase;
             margin-bottom: 8px;
         }
-        
+
         .endpoint-url {
             font-family: 'Monaco', 'Courier New', monospace;
             color: #1f2937;
@@ -144,9 +160,9 @@
             background: white;
             padding: 10px;
             border-radius: 4px;
-            border-left: 3px solid #667eea;
+            border-left: 3px solid #2098ba;
         }
-        
+
         .http-method {
             display: inline-block;
             padding: 4px 8px;
@@ -155,63 +171,63 @@
             font-size: 0.85em;
             margin-right: 10px;
         }
-        
+
         .http-get { background: #dbeafe; color: #1e40af; }
-        .http-post { background: #dcfce7; color: #166534; }
-        
+        .http-post { background: #fff4bd; color: #7a5a00; }
+
         .command-example {
             background: white;
             padding: 15px;
             border-radius: 4px;
             margin-top: 10px;
             margin-bottom: 10px;
-            border-left: 3px solid #10b981;
+            border-left: 3px solid #fdcc4c;
         }
-        
+
         .command-label {
             font-size: 0.85em;
             color: #059669;
             font-weight: 600;
             margin-bottom: 8px;
         }
-        
+
         .command-text {
             font-family: 'Monaco', 'Courier New', monospace;
             color: #1f2937;
             word-break: break-all;
             font-size: 0.9em;
         }
-        
+
         .footer {
             text-align: center;
-            color: white;
+            color: #6b7280;
             margin-top: 40px;
             font-size: 0.9em;
             opacity: 0.8;
         }
-        
+
         .endpoint-list {
             display: grid;
             gap: 15px;
         }
-        
+
         .endpoint-item {
             background: #f9fafb;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #2098ba;
         }
-        
+
         .endpoint-item-method {
             margin-bottom: 8px;
         }
-        
+
         .endpoint-item-path {
             font-family: 'Monaco', 'Courier New', monospace;
             color: #1f2937;
             margin-bottom: 8px;
         }
-        
+
         .endpoint-item-desc {
             font-size: 0.9em;
             color: #6b7280;
@@ -219,6 +235,15 @@
     </style>
 </head>
 <body>
+    <header class="topnav">
+        <strong>TrustNet</strong>
+        <nav>
+            <a href="https://trustnet.local">Node</a>
+            <a href="https://rpc.trustnet.local">RPC</a>
+            <a href="https://api.trustnet.local">REST</a>
+            <a href="https://modules.trustnet.local">Modules</a>
+        </nav>
+    </header>
     <div class="container">
         <div class="header">
             <h1>
@@ -227,10 +252,10 @@
             </h1>
             <p>RESTful Interface for Blockchain Data Access</p>
         </div>
-        
+
         <div class="card">
             <span class="status-badge">✓ RUNNING</span>
-            
+
             <div class="info-section">
                 <h2>Service Status</h2>
                 <div class="info-grid">
@@ -252,17 +277,17 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Base URL</h2>
                 <div class="endpoint-section">
                     <div class="endpoint-url">https://api.trustnet.local</div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Core Endpoints</h2>
-                
+
                 <div class="endpoint-list">
                     <div class="endpoint-item">
                         <div class="endpoint-item-method">
@@ -276,7 +301,7 @@
                             <div class="command-text">curl -s https://api.trustnet.local/cosmos/base/tendermint/v1beta1/blocks/latest | jq .</div>
                         </div>
                     </div>
-                    
+
                     <div class="endpoint-item">
                         <div class="endpoint-item-method">
                             <span class="http-method http-get">GET</span>
@@ -289,7 +314,7 @@
                             <div class="command-text">curl "https://api.trustnet.local/cosmos/bank/v1beta1/balances/cosmos1..." | jq .</div>
                         </div>
                     </div>
-                    
+
                     <div class="endpoint-item">
                         <div class="endpoint-item-method">
                             <span class="http-method http-get">GET</span>
@@ -302,7 +327,7 @@
                             <div class="command-text">curl -s https://api.trustnet.local/cosmos/staking/v1beta1/validators | jq .</div>
                         </div>
                     </div>
-                    
+
                     <div class="endpoint-item">
                         <div class="endpoint-item-method">
                             <span class="http-method http-post">POST</span>
@@ -317,7 +342,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Sample Response</h2>
                 <div class="code-block" id="json-response">
@@ -350,29 +375,29 @@
 }
                 </div>
             </div>
-            
+
             <div class="info-section">
                 <h2>Authentication</h2>
                 <p style="color: #4b5563; line-height: 1.6;">
-                    This API endpoint is open and does not require authentication for read operations. 
+                    This API endpoint is open and does not require authentication for read operations.
                     For write operations (transactions), you'll need to sign the transaction with your private key.
                 </p>
             </div>
-            
+
             <div class="info-section">
                 <h2>Documentation</h2>
                 <p style="color: #4b5563; line-height: 1.6; margin-bottom: 15px;">
-                    For comprehensive API documentation and additional endpoints, refer to the 
-                    <a href="https://docs.cosmos.network/main/build/modules" style="color: #667eea; text-decoration: none;">Cosmos SDK Documentation</a>.
+                    For comprehensive API documentation and additional endpoints, refer to the
+                    <a href="https://docs.cosmos.network/main/build/modules" style="color: #187f9c; text-decoration: none;">Cosmos SDK Documentation</a>.
                 </p>
             </div>
         </div>
-        
+
         <div class="footer">
             <p>TrustNet Blockchain Node • Powered by Cosmos SDK</p>
         </div>
     </div>
-    
+
     <script>
         // Fetch real data if available
         async function fetchBlockData() {
@@ -382,22 +407,22 @@
                 });
                 if (response.ok) {
                     const data = await response.json();
-                    
+
                     if (data.block && data.block.header) {
-                        document.getElementById('block-height').textContent = 
+                        document.getElementById('block-height').textContent =
                             data.block.header.height || 'Unknown';
-                        document.getElementById('chain-id').textContent = 
+                        document.getElementById('chain-id').textContent =
                             data.block.header.chain_id || 'trustnet-1';
                     }
-                    
-                    document.getElementById('json-response').textContent = 
+
+                    document.getElementById('json-response').textContent =
                         JSON.stringify(data, null, 2);
                 }
             } catch (error) {
                 console.log('Could not fetch real block data (expected if blockchain not running)');
             }
         }
-        
+
         // Fetch data on page load
         fetchBlockData();
     </script>

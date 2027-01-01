@@ -310,29 +310,22 @@ EOF
     # Create status script
     cat > "${VM_DIR}/status-trustnet.sh" << 'EOF'
 #!/bin/bash
-#
-# TrustNet Status Check Script
-# Safely checks if TrustNet VM is running and accessible
-#
-
 VMDIR="${HOME}/vms/trustnet"
 VM_PORT=2223
 VM_HOSTNAME="trustnet.local"
 VM_USER="warden"
 
-# Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 echo -e "${BLUE}  TrustNet VM Status Check${NC}"
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 echo ""
 
-# Check 1: SSH Port availability
 echo -n "Checking port $VM_PORT... "
 if nc -z localhost $VM_PORT 2>/dev/null; then
     echo -e "${GREEN}✓ Port is OPEN${NC}"
@@ -342,7 +335,6 @@ else
     PORT_OPEN=0
 fi
 
-# Check 2: SSH Connectivity
 if [ $PORT_OPEN -eq 1 ]; then
     echo -n "Testing SSH connectivity... "
     if timeout 3 ssh -o ConnectTimeout=3 -o StrictHostKeyChecking=no \
@@ -359,7 +351,6 @@ else
     SSH_OK=0
 fi
 
-# Check 3: QEMU Process
 echo -n "Checking QEMU process... "
 PID_FILE="${VMDIR}/trustnet.pid"
 if [ -f "$PID_FILE" ] && sudo kill -0 $(cat "$PID_FILE") 2>/dev/null; then
@@ -370,7 +361,6 @@ else
     QEMU_RUNNING=0
 fi
 
-# Check 4: VM Disk Files
 echo -n "Checking VM disk files... "
 DISKS_OK=1
 if [ ! -f "$VMDIR/trustnet.qcow2" ]; then
@@ -384,7 +374,6 @@ else
     echo -e "${GREEN}✓ All disk files present${NC}"
 fi
 
-# Summary
 echo ""
 echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
 echo "Status Summary:"
@@ -393,6 +382,36 @@ echo -e "${BLUE}─────────────────────�
 if [ $QEMU_RUNNING -eq 1 ] && [ $SSH_OK -eq 1 ]; then
     echo -e "${GREEN}✓ TrustNet VM is RUNNING and ACCESSIBLE${NC}"
     echo "  Command: ssh -p $VM_PORT $VM_USER@$VM_HOSTNAME"
+    if ssh -o ConnectTimeout=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -p "$VM_PORT" "$VM_USER@$VM_HOSTNAME" "sudo rc-service trustnet status" 2>/dev/null | grep -Eq 'started|running'; then
+        echo -e "  ${GREEN}✓ Blockchain Service: RUNNING${NC}"
+    else
+        echo -e "  ${YELLOW}⚠ Blockchain Service: NOT RUNNING${NC}"
+    fi
+    if ssh -o ConnectTimeout=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -p "$VM_PORT" "$VM_USER@$VM_HOSTNAME" "sudo rc-service caddy status" 2>/dev/null | grep -Eq 'started|running'; then
+        echo -e "  ${GREEN}✓ Caddy HTTPS: RUNNING${NC}"
+    else
+        echo -e "  ${YELLOW}⚠ Caddy HTTPS: NOT RUNNING${NC}"
+    fi
+    if ssh -o ConnectTimeout=3 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -p "$VM_PORT" "$VM_USER@$VM_HOSTNAME" "sudo rc-service trustnet-modules status" 2>/dev/null | grep -Eq 'started|running'; then
+        echo -e "  ${GREEN}✓ Module Manager: RUNNING${NC}"
+    else
+        echo -e "  ${YELLOW}⚠ Module Manager: NOT RUNNING${NC}"
+    fi
+    echo ""
+    echo "Access your node:"
+    echo "  SSH:     ssh trustnet"
+    echo "  Web UI:  https://trustnet.local"
+    echo "  RPC:     https://rpc.trustnet.local"
+    echo "  REST API: https://api.trustnet.local"
+    echo "  Modules:  https://modules.trustnet.local"
+    echo ""
+    echo "Management:"
+    echo "  Start:   ~/vms/trustnet/start-trustnet.sh"
+    echo "  Stop:    ~/vms/trustnet/stop-trustnet.sh"
+    echo "  Status:  ~/vms/trustnet/status-trustnet.sh"
     EXIT_CODE=0
 elif [ $QEMU_RUNNING -eq 1 ] && [ $PORT_OPEN -eq 1 ]; then
     echo -e "${YELLOW}⚠ TrustNet VM is RUNNING but SSH is NOT RESPONDING${NC}"
@@ -417,6 +436,48 @@ EOF
     chmod +x "${VM_DIR}/status-trustnet.sh"
     
     log_success "Start/stop/status scripts created"
+}
+
+deploy_module_manager_via_ssh() {
+    log "Installing TrustNet Module Manager"
+
+    local page="${PROJECT_ROOT}/tools/caddy-pages/modules.html"
+    local api="${PROJECT_ROOT}/tools/module-manager/modules_api.py"
+    local service="${PROJECT_ROOT}/tools/module-manager/trustnet-modules"
+
+    if [ ! -f "$page" ] || [ ! -f "$api" ] || [ ! -f "$service" ]; then
+        log_error "Module Manager source files are missing"
+        return 1
+    fi
+
+    ssh -i "$VM_SSH_PRIVATE_KEY" -p "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -o IdentitiesOnly=yes \
+        "${VM_USERNAME}@localhost" \
+        "sudo apk add --no-cache python3 && sudo mkdir -p /var/www/trustnet-modules /opt/trustnet/modules /var/lib/trustnet/modules"
+
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$page" "${VM_USERNAME}@localhost:/tmp/modules.html"
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$api" "${VM_USERNAME}@localhost:/tmp/modules_api.py"
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "$service" "${VM_USERNAME}@localhost:/tmp/trustnet-modules"
+
+    ssh -i "$VM_SSH_PRIVATE_KEY" -p "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        "${VM_USERNAME}@localhost" << 'EOF'
+sudo cp /tmp/modules.html /var/www/trustnet-modules/index.html
+sudo cp /tmp/modules_api.py /opt/trustnet/modules/modules_api.py
+sudo cp /tmp/trustnet-modules /etc/init.d/trustnet-modules
+sudo chmod 755 /var/www/trustnet-modules/index.html /opt/trustnet/modules/modules_api.py /etc/init.d/trustnet-modules
+sudo rc-update add trustnet-modules default 2>/dev/null || true
+sudo rc-service trustnet-modules restart 2>/dev/null || sudo rc-service trustnet-modules start
+EOF
+
+    log_success "Module Manager installed at https://modules.${VM_HOSTNAME}"
 }
 
 configure_ssh_on_host() {
@@ -484,14 +545,14 @@ Blockchain Network:
   API: https://api.trustnet.network:1317
   
 Node Configuration:
-  Config: /home/${VM_USERNAME}/trustnet/config/config.toml
-  Data: /home/${VM_USERNAME}/trustnet/data
-  Keys: /home/${VM_USERNAME}/trustnet/keys
+  Config: ~/trustnet/config/config.toml
+  Data: ~/trustnet/data
+  Keys: ~/trustnet/keys
   
 VM Management:
-  Start: ${VM_DIR}/start-trustnet.sh
-  Stop: ${VM_DIR}/stop-trustnet.sh
-  Directory: ${VM_DIR}
+  Start: ~/vms/trustnet/start-trustnet.sh
+  Stop: ~/vms/trustnet/stop-trustnet.sh
+  Directory: ~/vms/trustnet
 
 Next Steps:
   1. Access web UI: https://trustnet.local
@@ -505,12 +566,12 @@ Documentation:
   API Reference: https://docs.trustnet.network/api
 
 ╔══════════════════════════════════════════════════════════════════════╗
-║  Your identity keys are stored in /home/${VM_USERNAME}/trustnet/keys         ║
+║  Your identity keys are stored in ~/trustnet/keys                         ║
 ║  BACK THEM UP! Loss of keys = loss of identity and reputation       ║
 ╚══════════════════════════════════════════════════════════════════════╝
 EOF
 
-    log_success "Credentials saved to ${VM_DIR}/credentials.txt"
+    log_success "Credentials saved to ~/vms/trustnet/credentials.txt"
 }
 
 print_completion_message() {
@@ -533,9 +594,10 @@ print_completion_message() {
     log "  RPC API: https://rpc.trustnet.local"
     log "  P2P: https://p2p.trustnet.local"
     log "  REST API: https://api.trustnet.local"
+    log "  Modules: https://modules.trustnet.local"
     log ""
     log "⚠️  IMPORTANT - Add to your LOCAL machine's /etc/hosts:"
-    log "  127.0.0.1  trustnet.local rpc.trustnet.local p2p.trustnet.local api.trustnet.local"
+    log "  127.0.0.1  trustnet.local rpc.trustnet.local p2p.trustnet.local api.trustnet.local modules.trustnet.local"
     log ""
     log "  macOS/Linux: /etc/hosts"
     log "  Windows: C:\\Windows\\System32\\drivers\\etc\\hosts"
@@ -544,8 +606,8 @@ print_completion_message() {
     log "  macOS: sudo dscacheutil -flushcache"
     log "  Linux: sudo systemctl restart nscd"
     log ""
-    log "Credentials saved to:"
-    log "  ${VM_DIR}/credentials.txt"
+    log "  Credentials saved to:"
+    log "  ~/vms/trustnet/credentials.txt"
     log ""
     log "Start your node:"
     log "  ${VM_DIR}/start-trustnet.sh"
@@ -611,6 +673,7 @@ main() {
     # Phase 5: Install software
     install_caddy_via_ssh
     install_blockchain_stack
+    deploy_module_manager_via_ssh
     
     # Phase 5b: Install v1.1.0 iOS setup components
     install_v1.1.0_components_via_ssh

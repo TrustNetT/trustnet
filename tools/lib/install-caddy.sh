@@ -43,6 +43,18 @@ api.${VM_HOSTNAME}:443 {
     reverse_proxy http://127.0.0.1:1317
 }
 
+# Module Manager - module catalog and lifecycle API
+modules.${VM_HOSTNAME}:443 {
+    tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
+    handle /api/v1/modules* {
+        reverse_proxy http://127.0.0.1:8090
+    }
+    handle {
+        root * /var/www/trustnet-modules
+        file_server
+    }
+}
+
 # HTTP redirects to HTTPS
 http://${VM_HOSTNAME} {
     redir https://{host}{uri} permanent
@@ -57,6 +69,10 @@ http://p2p.${VM_HOSTNAME} {
 }
 
 http://api.${VM_HOSTNAME} {
+    redir https://{host}{uri} permanent
+}
+
+http://modules.${VM_HOSTNAME} {
     redir https://{host}{uri} permanent
 }
 CADDY_EOF
@@ -106,12 +122,12 @@ EOF
 # Configure VM's /etc/hosts with subdomains
 echo "Configuring VM hostname resolution..."
 if ! grep -q "rpc.${VM_HOSTNAME}" /etc/hosts; then
-    echo "::1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
+    echo "::1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME} modules.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
 fi
 
 # Also add IPv4 loopback for compatibility
 if ! grep -q "127.0.0.1.*${VM_HOSTNAME}" /etc/hosts; then
-    echo "127.0.0.1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
+    echo "127.0.0.1 ${VM_HOSTNAME} rpc.${VM_HOSTNAME} p2p.${VM_HOSTNAME} api.${VM_HOSTNAME} modules.${VM_HOSTNAME}" | sudo tee -a /etc/hosts > /dev/null
 fi
 
 sudo mv /tmp/Caddyfile /etc/caddy/Caddyfile

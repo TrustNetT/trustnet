@@ -1,0 +1,8 @@
+#!/sbin/openrc-run
+name="TrustNet Module Manager"
+description="Local TrustNet module manager API"
+command="/usr/bin/python3"
+command_args="/opt/trustnet/modules/modules_api.py"
+command_background=true
+pidfile="/run/trustnet-modules.pid"
+depend() { need net; after caddy; }

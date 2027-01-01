@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustNet Modules</title>
+  <style>
+    :root {
+      --coral:#fd8378;
+      --gold:#fdcc4c;
+      --cyan:#2098ba;
+      --ink:#111827;
+      --muted:#6b7280;
+      --surface:#ffffff;
+      --canvas:#f7f5f2;
+      --line:#e5e7eb;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 12% 18%,rgba(253,131,120,.18),transparent 24rem),radial-gradient(circle at 88% 82%,rgba(32,152,186,.16),transparent 26rem),var(--canvas); color:var(--ink); min-height:100vh; }
+    header { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 32px; color:var(--ink); border-bottom:1px solid var(--line); background:rgba(255,255,255,.78); }
+    header a { color:var(--ink); text-decoration:none; margin-left:18px; }
+    main { max-width:1180px; margin:20px auto 48px; padding:0 20px; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-top:6px solid var(--cyan); border-radius:18px; box-shadow:0 24px 60px rgba(17,24,39,.12); padding:28px; }
+    .title { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:22px; }
+    h1 { margin:0; font-size:30px; } h2 { margin:0 0 16px; }
+    .subtitle { color:var(--muted); margin:6px 0 0; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .card { border:1px solid var(--line); border-radius:14px; padding:20px; background:var(--surface); }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .badge { border-radius:999px; padding:5px 9px; font-size:12px; font-weight:700; background:#eef2f7; color:var(--ink); white-space:nowrap; }
+    .badge.available { background:#eaf7fa; color:#187f9c; }
+    .badge.installed { background:#fff4bd; color:#7a5a00; }
+    .badge.active { background:#ffe7e3; color:#a43f35; }
+    .description { min-height:66px; color:var(--muted); line-height:1.45; }
+    .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    button { border:0; border-radius:8px; padding:9px 12px; font-weight:700; cursor:pointer; background:var(--cyan); color:white; }
+    button.secondary { background:var(--coral); color:var(--ink); }
+    button.secondary:hover { background:var(--gold); }
+    button.danger { background:#fff1f2; color:#991b1b; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    #notice { display:none; margin-bottom:16px; border-radius:10px; padding:12px 14px; background:#eaf7fa; color:#187f9c; }
+    #notice.error { background:#fff1f2; color:#991b1b; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } header { padding:0 18px; } }
+  </style>
+</head>
+<body>
+  <header><strong>TrustNet</strong><nav><a href="https://trustnet.local">Node</a><a href="https://rpc.trustnet.local">RPC</a><a href="https://api.trustnet.local">REST</a></nav></header>
+  <main><section class="panel">
+    <div class="title"><div><h1>Module Manager</h1><p class="subtitle">Install and manage optional TrustNet modules on this node.</p></div><button class="secondary" id="refresh">Refresh</button></div>
+    <div id="notice"></div><div class="grid" id="modules"></div>
+  </section></main>
+  <script>
+    const modulesEl=document.getElementById('modules'), notice=document.getElementById('notice');
+    function showNotice(message,error=false){notice.textContent=message;notice.className=error?'error':'';notice.style.display='block'}
+    async function api(path,method='GET'){const r=await fetch(path,{method,headers:{'Content-Type':'application/json'}});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
+    function action(module,action,label,style=''){const b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=async()=>{b.disabled=true;try{await api(`/api/v1/modules/${module.id}/${action}`,'POST');showNotice(`${module.name}: ${label.toLowerCase()} completed.`);await load()}catch(e){showNotice(e.message,true);b.disabled=false}};return b}
+    async function load(){try{const d=await api('/api/v1/modules');modulesEl.replaceChildren();for(const m of d.modules){const c=document.createElement('article');c.className='card';c.innerHTML=`<div class="card-head"><div><h2>${m.name}</h2><div class="subtitle">${m.publisher}</div></div><span class="badge ${m.status}">${m.status}</span></div><p class="description">${m.description}</p><div class="meta"><span>v${m.version}</span><span>${m.health}</span></div><div class="actions"></div>`;const a=c.querySelector('.actions');if(m.status==='available')a.append(action(m,'install','Install'));if(m.status==='installed'){a.append(action(m,'activate','Activate'));a.append(action(m,'uninstall','Uninstall','danger'))}if(m.status==='active'){a.append(action(m,'deactivate','Deactivate','secondary'));a.append(action(m,'uninstall','Uninstall','danger'))}if(m.status==='inactive'){a.append(action(m,'activate','Activate'));a.append(action(m,'uninstall','Uninstall','danger'))}modulesEl.append(c)}}catch(e){showNotice(e.message,true)}}
+    document.getElementById('refresh').onclick=load;load();
+  </script>
+</body>
+</html>
