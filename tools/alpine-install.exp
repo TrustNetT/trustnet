@@ -123,7 +123,7 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "printf 'y\\n' | setup-disk -m sys /dev/vda >/tmp/setup-disk.log 2>&1 || true\r"
+send "printf 'y\\n' | setup-disk -m sys /dev/vda\r"
 expect "#"
 sleep 5
 send "for i in 1 2 3 4 5 6 7 8 9 10; do ls /dev/vda3 >/dev/null 2>&1 && break; sleep 2; done\r"
@@ -135,8 +135,8 @@ sleep 2
 puts "\n=== Mounting installed system to enable services ===\n"
 send "rm -f /tmp/mount-ready /tmp/mount.log; if mountpoint -q /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then touch /tmp/mount-ready; else for i in 1 2 3 4 5; do mount /dev/vda3 /mnt >/tmp/mount.log 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update && { touch /tmp/mount-ready; break; }; sleep 3; done; fi; if test -f /tmp/mount-ready; then echo SYSTEM_MOUNT_READY; else cat /tmp/mount.log 2>/dev/null || true; cat /tmp/setup-disk.log 2>/dev/null || true; echo SYSTEM_MOUNT_FAILED; fi\r"
 expect {
-    "SYSTEM_MOUNT_READY" { puts "\nInstalled system mounted" }
-    "SYSTEM_MOUNT_FAILED" {
+    -re {\r\nSYSTEM_MOUNT_READY\r\n} { puts "\nInstalled system mounted" }
+    -re {\r\nSYSTEM_MOUNT_FAILED\r\n} {
         puts "\nERROR: Unable to mount installed system"
         exit 1
     }
