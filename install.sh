@@ -254,14 +254,19 @@ for module in "${MODULES[@]}"; do
     chmod +x "lib/$module"
 done
 
-# Download Module Manager assets
-mkdir -p tools/caddy-pages tools/module-manager tools/trustnetd
+# Download web and service assets
+mkdir -p tools/caddy-pages tools/module-manager tools/trustnetd tools/registry
 
 DOWNLOADS=(
     "tools/caddy-pages/modules.html:tools/caddy-pages/modules.html"
+    "tools/caddy-pages/rpc-status.html:tools/caddy-pages/rpc-status.html"
+    "tools/caddy-pages/api-status.html:tools/caddy-pages/api-status.html"
     "tools/module-manager/modules_api.py:tools/module-manager/modules_api.py"
     "tools/module-manager/trustnet-modules:tools/module-manager/trustnet-modules"
     "tools/trustnetd/main.go:tools/trustnetd/main.go"
+    "tools/registry/index.html:tools/registry/index.html"
+    "tools/registry/registry_api.py:tools/registry/registry_api.py"
+    "tools/registry/trustnet-registry:tools/registry/trustnet-registry"
 )
 
 for download_spec in "${DOWNLOADS[@]}"; do
