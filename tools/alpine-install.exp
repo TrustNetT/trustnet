@@ -123,7 +123,7 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "printf 'y\\n' | setup-disk -m sys /dev/vda && echo DISK_SETUP_STATUS:0 || echo DISK_SETUP_STATUS:1\r"
+send "rm -f /tmp/disk-ready; apk fix >/dev/null 2>&1 || true; apk cache clean >/dev/null 2>&1 || true; for i in 1 2 3 4 5 6; do apk update >/dev/null 2>&1; if printf 'y\\n' | setup-disk -m sys /dev/vda >/tmp/setup-disk.log 2>&1; then touch /tmp/disk-ready; echo DISK_SETUP_STATUS:0; break; fi; cat /tmp/setup-disk.log; apk fix >/dev/null 2>&1 || true; apk cache clean >/dev/null 2>&1 || true; sleep 20; done; if [ ! -f /tmp/disk-ready ]; then echo DISK_SETUP_STATUS:1; fi\r"
 expect {
     "DISK_SETUP_STATUS:0" { puts "\nDisk setup completed successfully" }
     -re {DISK_SETUP_STATUS:([1-9][0-9]*)} {
