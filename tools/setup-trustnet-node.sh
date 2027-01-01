@@ -888,7 +888,7 @@ main() {
     
     # Phase 5: Install software
     install_caddy_via_ssh
-    install_blockchain_stack
+    run_blockchain_installation
     deploy_module_manager_via_ssh
     
     # Phase 5b: Install v1.1.0 iOS setup components
