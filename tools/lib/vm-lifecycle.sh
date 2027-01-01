@@ -333,6 +333,7 @@ start_vm_for_install() {
     export VM_HOSTNAME VM_ROOT_PASSWORD
     export VM_SSH_PUBLIC_KEY_CONTENT="$(cat "$VM_SSH_PUBLIC_KEY")"
     export QEMU_COMMAND="$qemu_cmd"
+    export TERM="${TERM:-dumb}"
     
     # Run automated installation using external expect script (in parent tools/ directory)
     # Filter output to remove terminal escape sequences that can corrupt the terminal
