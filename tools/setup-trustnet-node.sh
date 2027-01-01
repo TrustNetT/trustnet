@@ -24,6 +24,8 @@
 
 set -euo pipefail
 
+export TERM="${TERM:-dumb}"
+
 # Logging configuration
 LOG_DIR="${HOME}/.trustnet/logs"
 if [ -n "${TRUSTNET_LOG_FILE:-}" ]; then
@@ -625,7 +627,7 @@ print_completion_message() {
 ################################################################################
 
 main() {
-    clear
+    clear 2>/dev/null || true
     log ""
     log "═══════════════════════════════════════════════════════════════"
     log "    TrustNet Node Installer v1.0.0"

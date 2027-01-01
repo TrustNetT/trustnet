@@ -7,6 +7,8 @@
 
 set -e
 
+export TERM="${TERM:-dumb}"
+
 REPO_URL="https://github.com/TrustNetT/trustnet.git"
 RAW_URL="https://raw.githubusercontent.com/TrustNetT/trustnet"
 REPO_DIR="$HOME/trustnet"
