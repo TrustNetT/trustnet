@@ -150,7 +150,7 @@ configure_installed_vm() {
     if ! ssh -i "$VM_SSH_PRIVATE_KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o ConnectTimeout=60 -o ServerAliveInterval=5 -p "$VM_SSH_PORT" root@localhost << EOF
 # Create ${VM_USERNAME} user
-adduser -D ${VM_USERNAME}
+adduser -D -s /bin/ash ${VM_USERNAME}
 echo "${VM_USERNAME}:${WARDEN_OS_PASSWORD}" | chpasswd
 
 # Add to necessary groups
@@ -190,9 +190,7 @@ cp /root/.ssh/authorized_keys /home/${VM_USERNAME}/.ssh/authorized_keys
 chmod 600 /home/${VM_USERNAME}/.ssh/authorized_keys
 chown -R ${VM_USERNAME}:${VM_USERNAME} /home/${VM_USERNAME}/.ssh
 
-# Set bash as default shell
-apk add bash
-sed -i "s|/home/${VM_USERNAME}:/bin/ash|/home/${VM_USERNAME}:/bin/bash|" /etc/passwd
+# Bash remains optional; account shell stays /bin/ash for Alpine compatibility
 
 # Install utilities needed for data disk setup and SSH commands
 # - e2fsprogs-extra: provides mkfs.ext4 (for formatting if needed)

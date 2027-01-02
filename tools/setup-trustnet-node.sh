@@ -343,6 +343,7 @@ sudo \${QEMU_SYSTEM} \\
     -drive file="\${DATA_DISK}",if=virtio,format=qcow2 \\
     -device virtio-net-pci,netdev=net0 \\
     -netdev user,id=net0,hostfwd=tcp::\${SSH_PORT}-:22,hostfwd=tcp::443-:443 \\
+    -serial file:\${VM_DIR}/console.log -monitor none \\
     -display none \\
     -daemonize \\
     -pidfile "\${PID_FILE}"
