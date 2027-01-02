@@ -123,22 +123,36 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "rm -f /tmp/setup-disk.log\r"
-expect "#"
-send "printf 'y\\n' | setup-disk -m sys /dev/vda >/tmp/setup-disk.log 2>&1 || true\r"
-expect "#"
+send "setup-disk -m sys /dev/vda\r"
+expect {
+    -re {(WARNING|Erase|erase|continue|Proceed|proceed)} { send "y\r"; exp_continue }
+    -re {\[y/N\]|\[n/y\]|\[y/n\]} { send "y\r"; exp_continue }
+    "#" { }
+    eof {
+        puts "ERROR: VM exited during disk setup"
+        exit 1
+    }
+    timeout {
+        puts "ERROR: Timeout during disk setup"
+        exit 1
+    }
+}
 sleep 5
 send "for i in 1 2 3 4 5 6 7 8 9 10; do ls /dev/vda3 >/dev/null 2>&1 && break; sleep 2; done\r"
 expect "#"
 send "blockdev --rereadpt /dev/vda >/dev/null 2>&1 || true\r"
 expect "#"
 sleep 2
+send "ls -l /dev/vda* > /tmp/vda-partitions.log 2>&1 || true\r"
+expect "#"
 
 puts "\n=== Mounting installed system to enable services ===\n"
-send "rm -f /tmp/mount-ready /tmp/mount.log; if mountpoint -q /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then touch /tmp/mount-ready; else for dev in /dev/vda1 /dev/vda2 /dev/vda3 /dev/vda4; do if ls \"\$dev\" >/dev/null 2>&1; then mount \"\$dev\" /mnt >/tmp/mount.log 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update && { touch /tmp/mount-ready; echo \"MOUNTED_ROOT=\$dev\"; break; }; mountpoint -q /mnt && umount /mnt >/dev/null 2>&1 || true; fi; done; fi; if test -f /tmp/mount-ready; then echo SYSTEM_MOUNT_READY; else cat /tmp/mount.log 2>/dev/null || true; ls -l /dev/vda* 2>/dev/null || true; cat /tmp/setup-disk.log 2>/dev/null || true; echo SYSTEM_MOUNT_FAILED; fi\r"
+send "rm -f /tmp/mount-ready /tmp/mount.log; if mountpoint -q /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then touch /tmp/mount-ready; else for dev in /dev/vda1 /dev/vda2 /dev/vda3 /dev/vda4; do if ls \"\$dev\" >/dev/null 2>&1; then mount \"\$dev\" /mnt >/tmp/mount.log 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update && { touch /tmp/mount-ready; echo \"MOUNTED_ROOT=\$dev\"; break; }; mountpoint -q /mnt && umount /mnt >/dev/null 2>&1 || true; fi; done; fi\r"
+expect "#"
+send "test -f /tmp/mount-ready && echo TRUSTNET_MOUNT_READY || echo TRUSTNET_MOUNT_FAILED\r"
 expect {
-    -re {\r\nSYSTEM_MOUNT_READY\r\n} { puts "\nInstalled system mounted" }
-    -re {\r\nSYSTEM_MOUNT_FAILED\r\n} {
+    "TRUSTNET_MOUNT_READY" { puts "\nInstalled system mounted" }
+    "TRUSTNET_MOUNT_FAILED" {
         puts "\nERROR: Unable to mount installed system"
         exit 1
     }
