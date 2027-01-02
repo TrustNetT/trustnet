@@ -278,6 +278,8 @@ sudo \${QEMU_SYSTEM} \\
     -daemonize \\
     -pidfile "\${PID_FILE}"
 
+sudo chmod 0644 "\${VM_DIR}/console.log" 2>/dev/null || true
+
 echo "✓ TrustNet Node started"
 echo "  SSH: ssh trustnet"
 echo "  Web UI: https://trustnet.local"
@@ -659,6 +661,8 @@ sudo qemu-system-x86_64 \
     -netdev user,id=net0,hostfwd=tcp::2223-:22,hostfwd=tcp::8053-:443 \
     -serial file:"${VM_DIR}/console.log" -monitor none \
     -display none -daemonize -pidfile "$PID_FILE"
+
+sudo chmod 0644 "${VM_DIR}/console.log" 2>/dev/null || true
 
 echo "✓ TrustNet Registry started"
 echo "  SSH: ssh trustnet-reg"
