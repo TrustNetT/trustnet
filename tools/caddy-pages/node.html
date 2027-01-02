@@ -26,6 +26,15 @@
     .panel { background:var(--surface); border:1px solid var(--line); border-top:6px solid var(--coral); border-radius:18px; box-shadow:0 24px 60px rgba(17,24,39,.12); padding:28px; }
     h1 { margin:0 0 8px; font-size:30px; }
     .subtitle { color:var(--muted); margin:0 0 22px; }
+    .status { margin:20px 0; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+    .status h2 { margin:0 0 10px; }
+    .status-item { display:flex; justify-content:space-between; gap:20px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .status-item:last-child { border-bottom:0; }
+    .status-value { color:#187f9c; font-weight:800; }
+    .actions { text-align:center; margin-top:24px; }
+    .action { border:0; border-radius:8px; padding:12px 20px; margin:6px; background:var(--gold); color:var(--ink); font-weight:800; cursor:pointer; }
+    .action:hover { background:#f5c34a; }
+    .footer { margin-top:26px; color:var(--muted); text-align:center; font-size:.9em; }
     .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
     .card { border:1px solid var(--line); border-radius:14px; padding:20px; background:var(--surface); }
     .card h2 { margin:0 0 8px; }
@@ -48,12 +57,21 @@
   <main>
     <section class="panel">
       <h1>TrustNet Node</h1>
-      <p class="subtitle">Local node status and access to TrustNet services.</p>
-      <div class="grid">
-        <article class="card"><h2>RPC</h2><span class="badge">26657</span><p>Blockchain queries and Tendermint RPC status.</p><a href="https://rpc.trustnet.local">Open RPC</a></article>
-        <article class="card"><h2>REST</h2><span class="badge">1317</span><p>Cosmos REST API and blockchain account endpoints.</p><a href="https://api.trustnet.local">Open REST</a></article>
-        <article class="card"><h2>Modules</h2><span class="badge">Module Manager</span><p>Install and manage optional TrustNet modules.</p><a href="https://modules.trustnet.local">Open Modules</a></article>
+      <p class="subtitle">Decentralized Trust Network - Web3 Identity &amp; Reputation</p>
+      <div class="status">
+        <h2>Node Status</h2>
+        <div class="status-item"><span>Blockchain Network:</span><span class="status-value">TrustNet Hub</span></div>
+        <div class="status-item"><span>Connection Status:</span><span class="status-value">Connected</span></div>
+        <div class="status-item"><span>Identity:</span><span class="status-value">Not registered</span></div>
+        <div class="status-item"><span>Reputation:</span><span class="status-value">-</span></div>
+        <div class="status-item"><span>TRUST Balance:</span><span class="status-value">0 TRUST</span></div>
       </div>
+      <div class="actions">
+        <button class="action" onclick="location.href='https://modules.trustnet.local'">Register Identity</button>
+        <button class="action" onclick="location.href='https://modules.trustnet.local'">View Transactions</button>
+        <button class="action" onclick="location.href='https://modules.trustnet.local'">Manage Keys</button>
+      </div>
+      <p class="footer">TrustNet Node Core v1.0.0 | Cosmos SDK | Tendermint BFT<br>Served via Caddy HTTPS with local trusted certificates</p>
     </section>
   </main>
 </body>
