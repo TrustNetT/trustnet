@@ -111,7 +111,7 @@ CACHE_DISK="${VM_DIR}/core-cache.qcow2"
 DATA_DISK="${VM_DIR}/core-data.qcow2"
 
 # Alpine configuration (will be auto-detected to latest stable)
-ALPINE_VERSION=""  # Auto-detect latest
+ALPINE_VERSION="${TRUSTNET_ALPINE_VERSION:-3.19}"  # FactoryVM-proven stable generation
 # ALPINE_ARCH set from command-line args (defaults to x86_64)
 
 # Export variables for modules
