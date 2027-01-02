@@ -68,7 +68,16 @@ configure_installed_vm() {
     
     # Start VM using the start script
     log_info "Starting VM from installed system..."
-    local vm_start_script="${VM_START_SCRIPT:-${VM_DIR}/start-node.sh}"
+    local vm_start_script="${VM_START_SCRIPT:-}"
+    if [ -z "$vm_start_script" ]; then
+        if [ -x "${VM_DIR}/start-node.sh" ]; then
+            vm_start_script="${VM_DIR}/start-node.sh"
+        elif [ -x "${VM_DIR}/start-trustnet.sh" ]; then
+            vm_start_script="${VM_DIR}/start-trustnet.sh"
+        elif [ -x "${HOME}/vms/trustnet/start-trustnet.sh" ]; then
+            vm_start_script="${HOME}/vms/trustnet/start-trustnet.sh"
+        fi
+    fi
     if [ ! -x "$vm_start_script" ]; then
         log_error "VM start script not found: $vm_start_script"
         exit 1
