@@ -123,22 +123,50 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "setup-disk -m sys /dev/vda\r"
+send "apk add --no-cache sfdisk e2fsprogs syslinux >/dev/null 2>&1 || true\r"
+expect "#"
+send "echo 'label: dos' | sfdisk --quiet --wipe-partitions always /dev/vda\r"
+expect "#"
+send "echo ',,,*' | sfdisk --quiet --wipe-partitions always --label dos /dev/vda\r"
+expect "#"
+send "mdev -s >/dev/null 2>&1 || true\r"
+expect "#"
+send "for i in 1 2 3 4 5; do ls /dev/vda1 >/dev/null 2>&1 && break; sleep 2; done\r"
+expect "#"
+send "mkfs.ext4 -F /dev/vda1 >/dev/null 2>&1\r"
+expect "#"
+send "mkdir -p /mnt\r"
+expect "#"
+send "mount /dev/vda1 /mnt\r"
+expect "#"
+send "setup-disk -m sys -s 0 -b /dev/vda /mnt\r"
 expect {
-    "WARNING" { send "y\r"; exp_continue }
-    "Erase" { send "y\r"; exp_continue }
     "#" { }
+    eof {
+        puts "ERROR: VM exited during mounted-root disk setup"
+        exit 1
+    }
     timeout {
-        puts "ERROR: Timeout during disk setup"
+        puts "ERROR: Timeout during mounted-root disk setup"
         exit 1
     }
 }
 sleep 3
 
 puts "\n=== Mounting installed system to enable services ===\n"
-send "mount /dev/vda3 /mnt\r"
-expect "#"
-sleep 1
+send "if mountpoint -q /mnt && test -d /mnt/etc && test -x /mnt/sbin/rc-update; then echo TRUSTNET_ROOT_MOUNT_READY; else mount /dev/vda1 /mnt >/dev/null 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update && echo TRUSTNET_ROOT_MOUNT_READY || echo TRUSTNET_ROOT_MOUNT_FAILED; fi\r"
+expect {
+    "TRUSTNET_ROOT_MOUNT_READY" { puts "\nInstalled system mounted" }
+    "TRUSTNET_ROOT_MOUNT_FAILED" {
+        puts "\nERROR: Unable to mount or verify installed Alpine root"
+        exit 1
+    }
+    "#" { exp_continue }
+    timeout {
+        puts "\nERROR: Timeout checking mounted Alpine root"
+        exit 1
+    }
+}
 
 puts "\n=== Enabling SSH on boot in installed system ===\n"
 send "chroot /mnt rc-update add sshd default\r"
