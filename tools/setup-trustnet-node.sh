@@ -571,7 +571,6 @@ print_completion_message() {
     log "  P2P:      https://p2p.trustnet.local"
     log "  REST API: https://api.trustnet.local"
     log "  Modules:  https://modules.trustnet.local"
-    log "  Modules:  https://modules.trustnet.local"
     log ""
     log "🛠️  Node management scripts:"
     log "  Start:    ${VM_DIR}/start-trustnet.sh"
