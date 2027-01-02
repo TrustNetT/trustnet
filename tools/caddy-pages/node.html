@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustNet Node</title>
+  <style>
+    :root {
+      --coral:#fd8378;
+      --gold:#fdcc4c;
+      --cyan:#2098ba;
+      --ink:#111827;
+      --muted:#6b7280;
+      --surface:#ffffff;
+      --canvas:#f7f5f2;
+      --line:#e5e7eb;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 12% 18%,rgba(253,131,120,.18),transparent 24rem),radial-gradient(circle at 88% 82%,rgba(32,152,186,.16),transparent 26rem),var(--canvas); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 32px; background:rgba(255,255,255,.78); border-bottom:1px solid var(--line); }
+    header strong { font-size:20px; }
+    nav { display:flex; gap:18px; }
+    nav a { color:var(--ink); font-weight:600; text-decoration:none; }
+    nav a:hover { color:var(--cyan); }
+    main { max-width:1180px; margin:20px auto 48px; padding:0 20px; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-top:6px solid var(--coral); border-radius:18px; box-shadow:0 24px 60px rgba(17,24,39,.12); padding:28px; }
+    h1 { margin:0 0 8px; font-size:30px; }
+    .subtitle { color:var(--muted); margin:0 0 22px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .card { border:1px solid var(--line); border-radius:14px; padding:20px; background:var(--surface); }
+    .card h2 { margin:0 0 8px; }
+    .card p { min-height:44px; color:var(--muted); line-height:1.45; }
+    .badge { display:inline-block; border-radius:999px; padding:5px 9px; background:#eaf7fa; color:#187f9c; font-size:12px; font-weight:700; }
+    .card a { display:inline-block; margin-top:12px; color:var(--ink); font-weight:700; text-decoration:none; border-bottom:2px solid var(--cyan); }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } header { padding:0 18px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>TrustNet</strong>
+    <nav>
+      <a href="https://trustnet.local">Node</a>
+      <a href="https://rpc.trustnet.local">RPC</a>
+      <a href="https://api.trustnet.local">REST</a>
+      <a href="https://modules.trustnet.local">Modules</a>
+    </nav>
+  </header>
+  <main>
+    <section class="panel">
+      <h1>TrustNet Node</h1>
+      <p class="subtitle">Local node status and access to TrustNet services.</p>
+      <div class="grid">
+        <article class="card"><h2>RPC</h2><span class="badge">26657</span><p>Blockchain queries and Tendermint RPC status.</p><a href="https://rpc.trustnet.local">Open RPC</a></article>
+        <article class="card"><h2>REST</h2><span class="badge">1317</span><p>Cosmos REST API and blockchain account endpoints.</p><a href="https://api.trustnet.local">Open REST</a></article>
+        <article class="card"><h2>Modules</h2><span class="badge">Module Manager</span><p>Install and manage optional TrustNet modules.</p><a href="https://modules.trustnet.local">Open Modules</a></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -28,7 +28,13 @@ ${VM_HOSTNAME}:443 {
 # RPC endpoint - reverse proxy with explicit certificate binding
 rpc.${VM_HOSTNAME}:443 {
     tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
-    reverse_proxy http://127.0.0.1:26657
+    @rpc path /status /block* /abci_info /validators
+    reverse_proxy @rpc http://127.0.0.1:26657
+    handle {
+        root * /var/www/trustnet
+        try_files /rpc.html
+        file_server
+    }
 }
 
 # P2P endpoint - reverse proxy with explicit certificate binding
@@ -40,7 +46,13 @@ p2p.${VM_HOSTNAME}:443 {
 # REST API endpoint - reverse proxy with explicit certificate binding
 api.${VM_HOSTNAME}:443 {
     tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
-    reverse_proxy http://127.0.0.1:1317
+    @api path /cosmos/*
+    reverse_proxy @api http://127.0.0.1:1317
+    handle {
+        root * /var/www/trustnet
+        try_files /api.html
+        file_server
+    }
 }
 
 # Module Manager - module catalog and lifecycle API
@@ -50,20 +62,6 @@ modules.${VM_HOSTNAME}:443 {
         reverse_proxy http://127.0.0.1:8090
     }
 
-    # Registry control plane
-    reg.${VM_HOSTNAME}:443 {
-        tls /etc/caddy/certs/wildcard.crt /etc/caddy/certs/wildcard.key
-        handle /api/v1/registry* {
-            reverse_proxy http://127.0.0.1:8054
-        }
-        handle /api/v1/modules/catalog* {
-            reverse_proxy http://127.0.0.1:8054
-        }
-        handle {
-            root * /var/www/trustnet-registry
-            file_server
-        }
-    }
     handle {
         root * /var/www/trustnet-modules
         file_server
@@ -107,7 +105,7 @@ echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" | sudo tee -a /etc/a
 sudo apk update
 
 echo "Installing Caddy..."
-sudo apk add caddy
+sudo apk add caddy python3
 
 echo "Creating Caddy configuration and certificate directories..."
 sudo mkdir -p /etc/caddy
@@ -131,6 +129,23 @@ EOF
         -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
         -o IdentitiesOnly=yes \
         /tmp/Caddyfile ${VM_USERNAME}@localhost:/tmp/
+
+    # Install TrustNet Node web interfaces
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -o IdentitiesOnly=yes \
+        "$PROJECT_ROOT/tools/caddy-pages/node.html" \
+        "$PROJECT_ROOT/tools/caddy-pages/rpc-status.html" \
+        "$PROJECT_ROOT/tools/caddy-pages/api-status.html" \
+        "$PROJECT_ROOT/tools/caddy-pages/modules.html" \
+        ${VM_USERNAME}@localhost:/tmp/
+
+    scp -i "$VM_SSH_PRIVATE_KEY" -P "$VM_SSH_PORT" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -o IdentitiesOnly=yes \
+        "$PROJECT_ROOT/tools/module-manager/modules_api.py" \
+        "$PROJECT_ROOT/tools/module-manager/trustnet-modules" \
+        ${VM_USERNAME}@localhost:/tmp/
     
     # Configure and start Caddy
     ssh -i "$VM_SSH_PRIVATE_KEY" -p "$VM_SSH_PORT" \
@@ -152,6 +167,19 @@ fi
 sudo mv /tmp/Caddyfile /etc/caddy/Caddyfile
 sudo chown root:root /etc/caddy/Caddyfile
 sudo chmod 644 /etc/caddy/Caddyfile
+
+sudo mkdir -p /var/www/trustnet /var/www/trustnet-modules /opt/trustnet/modules /var/lib/trustnet/modules
+sudo cp /tmp/node.html /var/www/trustnet/index.html
+sudo cp /tmp/rpc-status.html /var/www/trustnet/rpc.html
+sudo cp /tmp/api-status.html /var/www/trustnet/api.html
+sudo cp /tmp/modules.html /var/www/trustnet-modules/index.html
+sudo cp /tmp/modules_api.py /opt/trustnet/modules/modules_api.py
+sudo cp /tmp/trustnet-modules /etc/init.d/trustnet-modules
+sudo chmod 755 /opt/trustnet/modules/modules_api.py /etc/init.d/trustnet-modules
+
+# Start Module Manager
+sudo rc-update add trustnet-modules default
+sudo rc-service trustnet-modules start
 
 # Enable Caddy to start on boot
 sudo rc-update add caddy default
