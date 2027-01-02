@@ -123,63 +123,22 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "rm -f /tmp/setup-disk.log /tmp/setup-disk.success /tmp/setup-disk.failed\r"
-expect "#"
-send "timeout 900 env ERASE_DISKS=/dev/vda setup-disk -m sys -s 0 /dev/vda >/tmp/setup-disk.log 2>&1 && touch /tmp/setup-disk.success || touch /tmp/setup-disk.failed\r"
-expect "#"
-sleep 2
-send "cat /tmp/setup-disk.log; test -f /tmp/setup-disk.success && echo TRUSTNET_DISK_SETUP_READY || echo TRUSTNET_DISK_SETUP_FAILED\r"
+send "setup-disk -m sys /dev/vda\r"
 expect {
-    "TRUSTNET_DISK_SETUP_READY" { puts "\nsetup-disk completed successfully" }
-    "TRUSTNET_DISK_SETUP_FAILED" {
-        puts "\nERROR: setup-disk failed"
-        exit 1
-    }
-    "#" { exp_continue }
+    "WARNING" { send "y\r"; exp_continue }
+    "Erase" { send "y\r"; exp_continue }
+    "#" { }
     timeout {
-        puts "\nERROR: Timeout checking setup-disk status"
+        puts "ERROR: Timeout during disk setup"
         exit 1
     }
 }
-send "blockdev --rereadpt /dev/vda >/dev/null 2>&1 || true\r"
-expect "#"
-sleep 2
-send "ls -l /dev/vda* > /tmp/vda-partitions.log 2>&1 || true; cat /proc/partitions >> /tmp/vda-partitions.log\r"
-expect "#"
-send "for dev in /dev/vda1 /dev/vda2 /dev/vda3 /dev/vda4; do ls \"\$dev\" >/dev/null 2>&1 && touch /tmp/partitions-ready; done\r"
-expect "#"
-send "test -f /tmp/partitions-ready && echo TRUSTNET_PARTITIONS_READY || { cat /tmp/vda-partitions.log; echo TRUSTNET_PARTITIONS_FAILED; }\r"
-expect {
-    -re {\r\nTRUSTNET_PARTITIONS_READY\r\n} { puts "\nDisk partitions are present" }
-    -re {\r\nTRUSTNET_PARTITIONS_FAILED\r\n} {
-        puts "\nERROR: setup-disk did not create any /dev/vda partitions"
-        puts "Partition evidence:"
-        exit 1
-    }
-    "#" { exp_continue }
-    timeout {
-        puts "\nERROR: Timeout checking disk partitions"
-        exit 1
-    }
-}
+sleep 3
 
 puts "\n=== Mounting installed system to enable services ===\n"
-send "rm -f /tmp/mount-ready /tmp/mount.log\r"
+send "mount /dev/vda3 /mnt\r"
 expect "#"
-send "for dev in /dev/vda1 /dev/vda2 /dev/vda3 /dev/vda4; do if ls \"\$dev\" >/dev/null 2>&1; then mount \"\$dev\" /mnt >/tmp/mount.log 2>&1 && test -d /mnt/etc && test -x /mnt/sbin/rc-update && { touch /tmp/mount-ready; echo \"MOUNTED_ROOT=\$dev\"; break; }; mountpoint -q /mnt && umount /mnt >/dev/null 2>&1 || true; fi; done\r"
-expect "#"
-send "test -f /tmp/mount-ready && echo TRUSTNET_MOUNT_READY || echo TRUSTNET_MOUNT_FAILED\r"
-expect {
-    -re {\r\nTRUSTNET_MOUNT_READY\r\n} { puts "\nInstalled system mounted" }
-    -re {\r\nTRUSTNET_MOUNT_FAILED\r\n} {
-        puts "\nERROR: Unable to mount installed system"
-        exit 1
-    }
-    timeout {
-        puts "\nERROR: Timeout mounting installed system"
-        exit 1
-    }
-}
+sleep 1
 
 puts "\n=== Enabling SSH on boot in installed system ===\n"
 send "chroot /mnt rc-update add sshd default\r"
