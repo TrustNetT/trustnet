@@ -161,10 +161,26 @@ create_disks() {
     
     # Check if system disk exists and has data
     if [ -f "$SYSTEM_DISK" ]; then
-        # The OS/system disk is deliberately recreated on every installer run.
-        # Cache and data disks are preserved separately.
-        log_info "Replacing only the OS system disk; preserving cache and data disks..."
-        rm -f "$SYSTEM_DISK"
+        local disk_actual=$(qemu-img info "$SYSTEM_DISK" 2>/dev/null | grep "disk size" | awk '{print $3}' | sed 's/[GMK].*//')
+        
+        # If disk has > 100MB, it likely has an installation
+        if [ -n "$disk_actual" ] && [ "$disk_actual" != "0" ] && [ "${disk_actual%%.*}" -gt "100" ]; then
+            log_warning "Existing TrustNet installation found (${disk_actual} data)"
+            log_info ""
+            read -p "Delete and create fresh install? (y/N): " -n 1 -r
+            echo
+            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+                log_error "Installation cancelled by user"
+                log_info "To keep existing installation, use the start script: ~/vms/trustnet/start-trustnet.sh"
+                exit 1
+            fi
+            log_info "Removing old system disk for fresh installation..."
+            rm -f "$SYSTEM_DISK"
+        else
+            # Small or corrupted disk, just delete it
+            log_info "Removing incomplete system disk..."
+            rm -f "$SYSTEM_DISK"
+        fi
     fi
     
     qemu-img create -f qcow2 "$SYSTEM_DISK" "$SYSTEM_DISK_SIZE"
@@ -307,7 +323,7 @@ start_vm_for_install() {
     local qemu_cmd
     if [ "${ALPINE_ARCH}" = "x86_64" ]; then
         # x86_64: Use KVM acceleration (native), default BIOS, q35 machine
-        qemu_cmd="qemu-system-x86_64 -M q35 $qemu_accel -cpu qemu64 -smp $VM_CPUS -m $VM_MEMORY -drive file=$SYSTEM_DISK,if=virtio,format=qcow2 -cdrom $iso_path -device virtio-net-pci,netdev=net0 -netdev user,id=net0,hostfwd=tcp::${VM_SSH_PORT}-:22 -nographic"
+        qemu_cmd="qemu-system-x86_64 -M q35 $qemu_accel -cpu host -smp $VM_CPUS -m $VM_MEMORY -drive file=$SYSTEM_DISK,if=virtio,format=qcow2 -cdrom $iso_path -device virtio-net-pci,netdev=net0 -netdev user,id=net0,hostfwd=tcp::${VM_SSH_PORT}-:22 -nographic"
     else
         # ARM64: Use TCG emulation (or KVM on ARM hosts), UEFI firmware, virt machine
         qemu_cmd="qemu-system-aarch64 -M virt $qemu_accel -cpu cortex-a72 -smp $VM_CPUS -m $VM_MEMORY -bios $uefi_fw -drive file=$SYSTEM_DISK,if=virtio,format=qcow2 -cdrom $iso_path -device virtio-net-pci,netdev=net0 -netdev user,id=net0,hostfwd=tcp::${VM_SSH_PORT}-:22 -nographic"
@@ -317,7 +333,6 @@ start_vm_for_install() {
     export VM_HOSTNAME VM_ROOT_PASSWORD
     export VM_SSH_PUBLIC_KEY_CONTENT="$(cat "$VM_SSH_PUBLIC_KEY")"
     export QEMU_COMMAND="$qemu_cmd"
-    export TERM="${TERM:-dumb}"
     
     # Run automated installation using external expect script (in parent tools/ directory)
     # Filter output to remove terminal escape sequences that can corrupt the terminal

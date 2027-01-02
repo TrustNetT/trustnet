@@ -4,7 +4,7 @@
 # Uses individual setup-* commands instead of interactive setup-alpine
 #
 
-set timeout 1800
+set timeout 600
 log_user 1
 
 # Get parameters from environment
@@ -74,53 +74,16 @@ send "setup-apkrepos -1\r"
 expect {
     "#" { }
     "Enter mirror number" { send "1\r"; exp_continue }
-    timeout {
-        puts "ERROR: Timeout configuring repositories"
-        exit 1
-    }
 }
 sleep 2
 
-send "for i in 1 2 3 4 5; do apk update && break; sleep 10; done\r"
-expect "#"
-
 puts "\n=== Configuring SSH ===\n"
-send "for i in 1 2 3 4 5 6; do apk update >/dev/null 2>&1 && apk add --no-cache openssh openssh-server openssh-keygen openssh-client >/dev/null 2>&1 && ssh-keygen -A >/dev/null 2>&1 && rc-update add sshd default >/dev/null 2>&1 && rc-service sshd restart >/dev/null 2>&1 && command -v ssh-keygen >/dev/null 2>&1 && rc-service sshd status >/dev/null 2>&1 && break; sleep 15; done\r"
-expect "#"
-send "command -v ssh-keygen >/dev/null 2>&1 && rc-service sshd status >/dev/null 2>&1 && echo SSH_SETUP_READY || echo SSH_SETUP_FAILED\r"
+send "setup-sshd openssh\r"
 expect {
-    "SSH_SETUP_READY" { puts "\nSSH is ready before disk installation" }
-    "SSH_SETUP_FAILED" {
-        puts "\nERROR: Alpine SSH packages could not be installed"
-        exit 1
-    }
-    "ERROR: openssh" {
-        # Package mirror can be temporarily unavailable; retry once with a longer delay.
-        exp_continue
-    }
-    "#" { exp_continue }
-    timeout {
-        puts "\nERROR: Timeout configuring SSH"
-        exit 1
-    }
+    "#" { }
+    "Which SSH server" { send "openssh\r"; exp_continue }
 }
-
-puts "\n=== Preparing disk installation packages ===\n"
-send "for i in 1 2 3 4 5 6; do apk update >/dev/null 2>&1 && apk add --no-cache linux-virt alpine-base >/dev/null 2>&1 && break; sleep 15; done\r"
-expect "#"
-send "apk info -e linux-virt >/dev/null 2>&1 && apk info -e alpine-base >/dev/null 2>&1 && echo DISK_PACKAGES_READY || echo DISK_PACKAGES_FAILED\r"
-expect {
-    "DISK_PACKAGES_READY" { puts "\nDisk installation packages are ready" }
-    "DISK_PACKAGES_FAILED" {
-        puts "\nERROR: Alpine disk packages could not be downloaded"
-        exit 1
-    }
-    "#" { exp_continue }
-    timeout {
-        puts "\nERROR: Timeout preparing disk installation packages"
-        exit 1
-    }
-}
+sleep 2
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
 send "setup-disk -m sys /dev/vda\r"
@@ -128,10 +91,6 @@ expect {
     "WARNING" { send "y\r"; exp_continue }
     "Erase" { send "y\r"; exp_continue }
     "#" { }
-    eof {
-        puts "ERROR: VM exited during disk setup"
-        exit 1
-    }
     timeout {
         puts "ERROR: Timeout during disk setup"
         exit 1
@@ -168,7 +127,7 @@ expect "#"
 sleep 1
 
 puts "\n=== Unmounting installed system ===\n"
-send "if mountpoint -q /mnt; then umount /mnt || true; fi\r"
+send "umount /mnt\r"
 expect "#"
 sleep 1
 
