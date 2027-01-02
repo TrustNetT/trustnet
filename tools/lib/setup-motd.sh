@@ -11,7 +11,7 @@
 setup_motd_via_ssh() {
     log "Creating welcome banner..."
     
-    # Create MOTD via SSH (use bash to avoid ash syntax issues)
+    # Create MOTD via SSH using Bash installed for Warden
     if ssh -i "$VM_SSH_PRIVATE_KEY" \
         -o StrictHostKeyChecking=no \
         -o UserKnownHostsFile=/dev/null \
@@ -40,6 +40,10 @@ Welcome to your TrustNet blockchain validator node!
   📱 Web UI Dashboard:
      https://trustnet.local
      Static web interface for node management
+
+  🧩 Module Manager:
+     https://modules.trustnet.local
+     Install and manage optional TrustNet modules
   
   ⛓️  Blockchain Services:
      RPC:  https://rpc.trustnet.local    (Tendermint RPC - Port 26657)
@@ -109,7 +113,7 @@ Welcome to your TrustNet blockchain validator node!
 
 ═══════════════════════════════════════════════════════════════════
 Generated: $(date)
-Certificate Valid Until: $(date -d '+365 days')
+Certificate Valid Until: 365 days after installation
 ═══════════════════════════════════════════════════════════════════
 MOTD_EOF
 MOTD_SCRIPT
@@ -118,7 +122,7 @@ MOTD_SCRIPT
         return 0
     else
         log_warning "  Failed to create welcome banner (continuing anyway)"
-        return 1
+        return 0
     fi
 }
 

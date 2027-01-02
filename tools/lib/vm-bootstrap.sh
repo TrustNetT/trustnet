@@ -190,7 +190,9 @@ cp /root/.ssh/authorized_keys /home/${VM_USERNAME}/.ssh/authorized_keys
 chmod 600 /home/${VM_USERNAME}/.ssh/authorized_keys
 chown -R ${VM_USERNAME}:${VM_USERNAME} /home/${VM_USERNAME}/.ssh
 
-# Bash remains optional; account shell stays /bin/ash for Alpine compatibility
+# Install Bash and set Warden to use it
+apk add bash >/dev/null 2>&1
+sed -i "s|/home/${VM_USERNAME}:/bin/ash|/home/${VM_USERNAME}:/bin/bash|" /etc/passwd
 
 # Install utilities needed for data disk setup and SSH commands
 # - e2fsprogs-extra: provides mkfs.ext4 (for formatting if needed)
