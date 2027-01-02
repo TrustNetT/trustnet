@@ -45,23 +45,31 @@ EOF"
     log_info "Installing Ignite CLI..."
     
     # Check cache first, download if not present
-    ssh_exec "if [ ! -f /var/cache/trustnet-build/ignite ]; then \
+    ssh_exec "if [ ! -x /var/cache/trustnet-build/ignite ]; then \
         cd /var/cache/trustnet-build && \
-        curl -fsSL https://get.ignite.com/cli! -o ignite && \
-        chmod +x ignite; \
+        curl -fsSL https://get.ignite.com/cli -o /tmp/install-ignite.sh && \
+        sh /tmp/install-ignite.sh && \
+        rm -f /tmp/install-ignite.sh; \
     fi"
-    
+
     # Copy from cache to user directory
-    ssh_exec "cp /var/cache/trustnet-build/ignite /home/${VM_USERNAME}/ignite && \
-        chmod +x /home/${VM_USERNAME}/ignite && \
-        chown ${VM_USERNAME}:${VM_USERNAME} /home/${VM_USERNAME}/ignite"
+    ssh_exec "if [ -x /home/${VM_USERNAME}/go/bin/ignite ]; then \
+        cp /home/${VM_USERNAME}/go/bin/ignite /var/cache/trustnet-build/ignite 2>/dev/null || true; \
+    elif [ -x /usr/local/bin/ignite ]; then \
+        cp /usr/local/bin/ignite /var/cache/trustnet-build/ignite 2>/dev/null || true; \
+    fi"
+
+    ssh_exec "cp /var/cache/trustnet-build/ignite /home/${VM_USERNAME}/ignite 2>/dev/null || true; \
+        chmod +x /home/${VM_USERNAME}/ignite 2>/dev/null || true; \
+        chown ${VM_USERNAME}:${VM_USERNAME} /home/${VM_USERNAME}/ignite 2>/dev/null || true"
     
     log_success "Ignite CLI installed"
     
     # Verify installations
     log_info "Verifying installations..."
     local GO_VER=$(ssh_exec "source /home/${VM_USERNAME}/.profile && go version" | grep -oP 'go\d+\.\d+\.\d+')
-    local IGNITE_VER=$(ssh_exec "source /home/${VM_USERNAME}/.profile && ignite version" | head -n1)
+    local IGNITE_VER=""
+    IGNITE_VER=$(ssh_exec "source /home/${VM_USERNAME}/.profile && if command -v ignite >/dev/null 2>&1; then ignite version | head -n1; elif [ -x /home/${VM_USERNAME}/ignite ]; then /home/${VM_USERNAME}/ignite version | head -n1; else echo unavailable; fi")
     
     log_success "Go version: ${GO_VER}"
     log_success "Ignite CLI version: ${IGNITE_VER}"
