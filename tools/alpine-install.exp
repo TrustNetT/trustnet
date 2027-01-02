@@ -143,7 +143,11 @@ expect "#"
 sleep 2
 send "ls -l /dev/vda* > /tmp/vda-partitions.log 2>&1 || true; cat /proc/partitions >> /tmp/vda-partitions.log\r"
 expect "#"
-send "if grep -q 'vda[1-9]' /proc/partitions; then echo TRUSTNET_PARTITIONS_READY; else cat /tmp/vda-partitions.log; echo TRUSTNET_PARTITIONS_FAILED; fi\r"
+send "rm -f /tmp/partitions-ready\r"
+expect "#"
+send "grep -E 'vda[[:digit:]]' /proc/partitions >/dev/null 2>&1 && touch /tmp/partitions-ready\r"
+expect "#"
+send "test -f /tmp/partitions-ready && echo TRUSTNET_PARTITIONS_READY || { cat /tmp/vda-partitions.log; echo TRUSTNET_PARTITIONS_FAILED; }\r"
 expect {
     -re {\r\nTRUSTNET_PARTITIONS_READY\r\n} { puts "\nDisk partitions are present" }
     -re {\r\nTRUSTNET_PARTITIONS_FAILED\r\n} {

@@ -146,6 +146,29 @@ The Registry is a support service, not a replacement for the Node.
 
 The Node remains the blockchain participant and authoritative local service for optional modules.
 
+## Outbound Connectivity and Registry Updates
+
+TrustNet nodes and registries do not need to accept public Internet connections
+to participate in future network updates.
+
+An outbound connection model can work as follows:
+
+1. A Node opens an HTTPS or P2P connection to a known Registry, relay, seed, or
+   trusted peer.
+2. The Node sends its identity, status, heartbeats, and available information.
+3. The Registry stores or federates that information.
+4. The Node repeats the update periodically or maintains an open connection.
+5. The Registry or the local Node API provides the latest state to the user
+   interface.
+
+If nodes and registries are used only on one computer or local network, a public
+gateway is not required. Cross-computer or Internet updates require a reachable
+relay or Registry endpoint that the nodes can access.
+
+The current implementation must not be described as live federation. The current
+Registry API contains fixed local component records, and heartbeat, synchronization,
+and relay behavior are not yet implemented end to end.
+
 ## Module Repository Functionality
 
 The Registry VM should implement a module repository module.
