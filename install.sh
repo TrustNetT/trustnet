@@ -133,27 +133,30 @@ if is_port_in_use "$VM_SSH_PORT"; then
         # Try to stop the existing VM using its stop script
         if [ -f "$HOME/vms/trustnet/stop-trustnet.sh" ]; then
             bash "$HOME/vms/trustnet/stop-trustnet.sh" 2>/dev/null || true
-            
-            # Wait for port to be free (max 30 seconds)
-            log "→ Waiting for port $VM_SSH_PORT to be released..."
-            retry_count=0
-            max_retries=30
-            
-            while is_port_in_use "$VM_SSH_PORT" && [ $retry_count -lt $max_retries ]; do
-                sleep 1
-                retry_count=$((retry_count + 1))
-            done
-            
-            if ! is_port_in_use "$VM_SSH_PORT"; then
-                log "✓ Port $VM_SSH_PORT is now available"
-            else
-                log_error "Port $VM_SSH_PORT still in use after 30 seconds"
-                log_error "Please manually stop the VM: bash $HOME/vms/trustnet/stop-trustnet.sh"
-                exit 1
-            fi
         else
-            log_error "Cannot find stop script: $HOME/vms/trustnet/stop-trustnet.sh"
-            log_error "Please manually stop the existing VM and try again"
+            log "→ Stop script is missing; stopping the orphaned TrustNet QEMU process..."
+            local trustnet_pid
+            trustnet_pid=$(pgrep -f "qemu-system.*trustnet.*hostfwd=tcp::${VM_SSH_PORT}-:22" | head -n 1)
+            if [ -n "$trustnet_pid" ]; then
+                sudo kill "$trustnet_pid" 2>/dev/null || kill "$trustnet_pid" 2>/dev/null || true
+            fi
+        fi
+
+        # Wait for port to be free (max 30 seconds)
+        log "→ Waiting for port $VM_SSH_PORT to be released..."
+        retry_count=0
+        max_retries=30
+
+        while is_port_in_use "$VM_SSH_PORT" && [ $retry_count -lt $max_retries ]; do
+            sleep 1
+            retry_count=$((retry_count + 1))
+        done
+
+        if ! is_port_in_use "$VM_SSH_PORT"; then
+            log "✓ Port $VM_SSH_PORT is now available"
+        else
+            log_error "Port $VM_SSH_PORT still in use after 30 seconds"
+            log_error "Please manually stop the residual TrustNet QEMU process"
             exit 1
         fi
     else
@@ -249,6 +252,27 @@ for module in "${MODULES[@]}"; do
     fi
     mv "lib/$module.tmp" "lib/$module"
     chmod +x "lib/$module"
+done
+
+# Download web interfaces and module-manager assets
+mkdir -p tools/caddy-pages tools/module-manager
+
+DOWNLOADS=(
+    "tools/caddy-pages/node.html:tools/caddy-pages/node.html"
+    "tools/caddy-pages/rpc-status.html:tools/caddy-pages/rpc-status.html"
+    "tools/caddy-pages/api-status.html:tools/caddy-pages/api-status.html"
+    "tools/caddy-pages/modules.html:tools/caddy-pages/modules.html"
+    "tools/module-manager/modules_api.py:tools/module-manager/modules_api.py"
+    "tools/module-manager/trustnet-modules:tools/module-manager/trustnet-modules"
+)
+
+for download_spec in "${DOWNLOADS[@]}"; do
+    IFS=':' read -r source destination <<< "$download_spec"
+    if ! curl -fsSL "$RAW_URL/$BRANCH/$source?nocache=$(date +%s)" -o "$destination.tmp"; then
+        log_error "Failed to download: $source"
+        exit 1
+    fi
+    mv "$destination.tmp" "$destination"
 done
 
 log "✓ Scripts and modules downloaded"
