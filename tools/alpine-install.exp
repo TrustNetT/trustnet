@@ -123,21 +123,24 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "setup-disk -m sys /dev/vda\r"
+send "rm -f /tmp/setup-disk.log /tmp/setup-disk.status\r"
+expect "#"
+send "timeout 900 env ERASE_DISKS=/dev/vda setup-disk -q -m sys -s 0 -k virt /dev/vda >/tmp/setup-disk.log 2>&1; echo setup-disk-status:$? > /tmp/setup-disk.status\r"
 expect {
-    -re {(WARNING|Erase|erase|continue|Proceed|proceed)} { send "y\r"; exp_continue }
-    -re {\[y/N\]|\[n/y\]|\[y/n\]} { send "y\r"; exp_continue }
-    "#" { }
+    "setup-disk-status:" { puts "\nsetup-disk command returned" }
+    "#" { exp_continue }
     eof {
         puts "ERROR: VM exited during disk setup"
         exit 1
     }
     timeout {
-        puts "ERROR: Timeout during disk setup"
+        puts "ERROR: Timeout waiting for setup-disk"
         exit 1
     }
 }
-sleep 5
+send "cat /tmp/setup-disk.status; cat /tmp/setup-disk.log\r"
+expect "#"
+sleep 2
 send "blockdev --rereadpt /dev/vda >/dev/null 2>&1 || true\r"
 expect "#"
 sleep 2
