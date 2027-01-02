@@ -123,32 +123,28 @@ expect {
 }
 
 puts "\n=== Installing to disk (this takes a few minutes) ===\n"
-send "rm -f /tmp/setup-disk.log /tmp/setup-disk.status\r"
+send "rm -f /tmp/setup-disk.log /tmp/setup-disk.success /tmp/setup-disk.failed\r"
 expect "#"
-send "timeout 900 env ERASE_DISKS=/dev/vda setup-disk -q -m sys -s 0 -k virt /dev/vda >/tmp/setup-disk.log 2>&1; echo setup-disk-status:$? > /tmp/setup-disk.status\r"
+send "timeout 900 env ERASE_DISKS=/dev/vda setup-disk -m sys -s 0 /dev/vda >/tmp/setup-disk.log 2>&1 && touch /tmp/setup-disk.success || touch /tmp/setup-disk.failed\r"
+expect "#"
+sleep 2
+send "cat /tmp/setup-disk.log; test -f /tmp/setup-disk.success && echo TRUSTNET_DISK_SETUP_READY || echo TRUSTNET_DISK_SETUP_FAILED\r"
 expect {
-    "setup-disk-status:" { puts "\nsetup-disk command returned" }
-    "#" { exp_continue }
-    eof {
-        puts "ERROR: VM exited during disk setup"
+    "TRUSTNET_DISK_SETUP_READY" { puts "\nsetup-disk completed successfully" }
+    "TRUSTNET_DISK_SETUP_FAILED" {
+        puts "\nERROR: setup-disk failed"
         exit 1
     }
+    "#" { exp_continue }
     timeout {
-        puts "ERROR: Timeout waiting for setup-disk"
+        puts "\nERROR: Timeout checking setup-disk status"
         exit 1
     }
 }
-send "cat /tmp/setup-disk.status; cat /tmp/setup-disk.log\r"
-expect "#"
-sleep 2
 send "blockdev --rereadpt /dev/vda >/dev/null 2>&1 || true\r"
 expect "#"
 sleep 2
 send "ls -l /dev/vda* > /tmp/vda-partitions.log 2>&1 || true; cat /proc/partitions >> /tmp/vda-partitions.log\r"
-expect "#"
-send "rm -f /tmp/partitions-ready\r"
-expect "#"
-send "rm -f /tmp/partitions-ready\r"
 expect "#"
 send "for dev in /dev/vda1 /dev/vda2 /dev/vda3 /dev/vda4; do ls \"\$dev\" >/dev/null 2>&1 && touch /tmp/partitions-ready; done\r"
 expect "#"
